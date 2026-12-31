@@ -139,7 +139,7 @@ dialog::backdrop{background:#000c}
 }
 .mapa > .boton--instagram,
 .mapa > .boton--tiktok { font-size: 0; }
-.mapa > .boton--instagram::after { content: "Instagram · @ak_torrealba"; font-size: 1rem; }
+.mapa > .boton--instagram::after { content: "Instagram · @_mi.spacio_"; font-size: 1rem; }
 .mapa > .boton--tiktok::after { content: "TikTok · @mispaciovzla"; font-size: 1rem; }
 
 /* Logo circular, centrado y con acabado elegante. */
