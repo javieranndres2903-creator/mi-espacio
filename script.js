@@ -400,12 +400,12 @@ function avisarAnticipo() {
   const sv = elegido('servicio'), hr = elegido('hora');
   $('resumen').textContent = sv && hr ? `Tu cita: ${sv}, ${fmt(new Date($('fecha').value + 'T12:00:00Z'), {weekday:'long', day:'numeric', month:'long'})} a las ${texto12(Number(hr))} con ${elegido('chica')}. Total $${INFO[sv][1]}.` : '';
   if (elegido('pago') === 'Cashea') {
-    $('anticipo').textContent = '🛍️ Con Cashea, el negocio te confirmará por WhatsApp las condiciones para apartar tu cita.';
+    $('anticipo').textContent = 'Con Cashea, el negocio te confirmará por WhatsApp las condiciones para apartar tu cita. Envía la captura del comprobante de pago por WhatsApp.';
     return;
   }
   const s = elegido('servicio');
   const monto = s ? `el 50% de ${s}: $${(INFO[s][1] / 2).toFixed(2)}` : 'el 50% del servicio que escojas';
-  $('anticipo').textContent = `Para reservar debes pasar ${monto}. Así la cita queda totalmente para ti.`;
+  $('anticipo').textContent = `Para reservar debes pasar ${monto}. Así la cita queda totalmente para ti. Envía la captura del comprobante de pago por WhatsApp.`;
 }
 avisarAnticipo();
 $('f').addEventListener('click', avisarAnticipo);
