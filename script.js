@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { supabaseUrl, supabaseKey, ownerEmail } from './supabase-config.js';
 
 const WHATSAPP = '584124175346';
 // Turnos por especialista (9:00 a. m. a 6:00 p. m.; cierre a las 7:00 p. m.)
@@ -422,7 +423,3 @@ const reservarConDatosPago = () => {
   const a = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener' });
   document.body.append(a); a.click(); a.remove();
 };
-$('enviar').onclick = reservarConDatosPago;
-  const msg = `Hola, Mi SPAcio. Soy ${n} y quiero una cita de ${s} con la ${elegido('chica').toLowerCase()} el ${dia} a las ${texto12(Number(h))}. El precio del servicio es $${INFO[s][1]}. Entiendo que para reservar la cita debo pasar el 50% ($${(INFO[s][1] / 2).toFixed(2)}) y así queda totalmente mía.
-
-${pago}`;
