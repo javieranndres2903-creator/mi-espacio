@@ -1,4 +1,3 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { supabaseUrl, supabaseKey, ownerEmail } from './supabase-config.js';
 
 const WHATSAPP = '584124175346';
@@ -11,7 +10,7 @@ const HORARIOS = {
 // La disponibilidad se sincroniza desde Supabase cuando hay configuración.
 let OCUPADAS = {};
 const supabaseReady = supabaseUrl.startsWith('https://') && supabaseKey && !supabaseKey.startsWith('REEMPLAZAR') && ownerEmail.includes('@');
-const supabase = supabaseReady ? createClient(supabaseUrl, supabaseKey) : null;
+let supabase = null;
 let bloqueos = new Map();
 const SERVICIOS = ['Tratamiento facial', 'Extensiones de pestañas', 'Micropigmentación', 'Masajes', 'Manicura'];
 const $ = id => document.getElementById(id);
@@ -32,12 +31,16 @@ const INFO = {
   'Masajes': ['💆‍♀️', 25, '#1d4ed8', '#4f46e5'],
   'Manicura': ['💅', 10, '#c2410c', '#db2777']
 };
-$('servicios').innerHTML = SERVICIOS.map(s => {
-  const [emoji, precio, c1, c2] = INFO[s];
-  return opcion('servicio', s, `<i>${emoji}</i>${s}<em>$${precio}</em>`).replace('class="op"', `class="op" style="--a:${c1};--b:${c2}"`);
-}).join('');
+const DESC = {
+  'Tratamiento facial': 'Limpieza e hidratación para una piel fresca y luminosa.',
+  'Extensiones de pestañas': 'Pestañas más largas y abundantes, sin rímel.',
+  'Micropigmentación': 'Color duradero para definir cejas o labios.',
+  'Masajes': 'Relaja los músculos y libera el estrés.',
+  'Manicura': 'Limado, cutículas y esmaltado.'
+};
+$('servicios').innerHTML = SERVICIOS.map(s => opcion('servicio', s, `${s}<em>$${INFO[s][1]}</em><small>${DESC[s]}</small>`)).join('');
 
-function pintarDias(fechaId = 'fecha', diasId = 'dias', abrirId = 'abrir', calId = 'cal', mesesId = 'meses', textoAbrir = 'Toca aquí para agendar un día') {
+function pintarDias(fechaId = 'fecha', diasId = 'dias', abrirId = 'abrir', calId = 'cal', mesesId = 'meses', textoAbrir = 'Ver más fechas') {
   const fecha = $(fechaId), dias = $(diasId), abrir = $(abrirId);
   const marca = hoy() + fecha.value;
   if (dias.dataset.marca === marca) return;
@@ -49,7 +52,7 @@ function pintarDias(fechaId = 'fecha', diasId = 'dias', abrirId = 'abrir', calId
     d.setUTCDate(d.getUTCDate() + i);
     const iso = d.toISOString().slice(0, 10);
     const sem = i === 0 ? 'Hoy' : new Intl.DateTimeFormat('es-VE', {timeZone:'UTC', weekday:'short'}).format(d);
-    html += `<button type="button" data-f="${iso}" aria-pressed="${iso === fecha.value}" ${d.getUTCDay() === 1 ? 'disabled' : ''}>${sem}<b>${d.getUTCDate()}</b></button>`;
+    html += `<button type="button" data-f="${iso}" aria-pressed="${iso === fecha.value}" ${d.getUTCDay() === 1 || (i === 0 && horaAhora() >= 18) ? 'disabled' : ''}>${sem}<b>${d.getUTCDate()}</b></button>`;
   }
   dias.innerHTML = html;
   dias.scrollLeft = x;
@@ -71,7 +74,7 @@ function pintarCalendario(fechaId = 'fecha', mesesId = 'meses') {
     celdas += '<i></i>'.repeat((primero.getUTCDay() + 6) % 7);
     for (let d = 1; d <= total; d++) {
       const iso = `${y}-${String(n + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      celdas += `<button type="button" data-f="${iso}" aria-pressed="${iso === $(fechaId).value}" ${iso < hoy() || new Date(iso + 'T12:00:00Z').getUTCDay() === 1 ? 'disabled' : ''}>${d}</button>`;
+      celdas += `<button type="button" data-f="${iso}" aria-pressed="${iso === $(fechaId).value}" ${iso < hoy() || (iso === hoy() && horaAhora() >= 18) || new Date(iso + 'T12:00:00Z').getUTCDay() === 1 ? 'disabled' : ''}>${d}</button>`;
     }
     html += `<div class="mes"><h3>${fmt(primero, {month:'long', year:'numeric'})}</h3><div class="rejilla">${celdas}</div></div>`;
   }
@@ -133,6 +136,8 @@ function guardarBloqueos(filas) {
   actualizar();
   pintarHorasDuena();
   pintarListaBloqueos();
+  mostrarPasos();
+  avisarAnticipo();
 }
 
 async function cargarBloqueos() {
@@ -147,9 +152,10 @@ async function cargarBloqueos() {
 
 function pintarOpcionesDuena() {
   const select = $('bloqueo-especialista');
+  const antes = select.value;
   select.innerHTML = '<option value="" selected disabled>Selecciona una especialista</option>' +
     Object.keys(HORARIOS).map(nombre => `<option value="${nombre}">${nombre}</option>`).join('');
-  $('bloqueo-horas').closest('fieldset').hidden = true;
+  select.value = antes;
   pintarHorasDuena();
 }
 
@@ -204,6 +210,7 @@ function pintarListaBloqueos() {
           .eq('fecha', item.fecha)
           .eq('hora', item.hora);
         if (error) throw error;
+        await cargarBloqueos();
         $('bloqueo-mensaje').textContent = 'Hora liberada; la agenda se actualizará en todos los dispositivos.';
       } catch (error) {
         $('bloqueo-mensaje').textContent = 'No se pudo liberar la hora. Revisa la conexión y las políticas de Supabase.';
@@ -227,7 +234,12 @@ function mostrarSesion(user) {
   pintarListaBloqueos();
 }
 
-if (supabase) {
+async function conectar() {
+  if (!supabaseReady) return;
+  try {
+    const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+    supabase = createClient(supabaseUrl, supabaseKey);
+  } catch { return; }
   supabase.auth.onAuthStateChange((_event, session) => {
     const user = session?.user || null;
     if (user && user.email?.toLowerCase() !== ownerEmail.toLowerCase()) {
@@ -258,7 +270,6 @@ $('login-duena').onsubmit = async event => {
       password: $('duena-password').value
     });
     if (error) throw error;
-    guardarBloqueos([...bloqueos.values(), { especialista, fecha, hora }]);
     $('duena-password').value = '';
     $('login-mensaje').textContent = '';
   } catch (error) {
@@ -296,11 +307,15 @@ $('bloquear-hora').onclick = async () => {
   const especialista = $('bloqueo-especialista').value;
   const fecha = $('bloqueo-fecha').value;
   const hora = Number(elegido('bloqueo-hora'));
-  if (!supabase || !fecha || !especialista || !Number.isInteger(hora)) return;
+  if (!supabase || !fecha || !especialista || !Number.isInteger(hora)) {
+    $('bloqueo-mensaje').textContent = 'Elige especialista, día y hora.';
+    return;
+  }
   $('bloqueo-mensaje').textContent = 'Guardando bloqueo…';
   try {
     const { error } = await supabase.from('blocked_slots').insert({ especialista, fecha, hora });
     if (error) throw error;
+    guardarBloqueos([...bloqueos.values(), { especialista, fecha, hora }]);
     $('bloqueo-mensaje').textContent = 'Hora bloqueada. Se actualizará en todos los dispositivos.';
   } catch (error) {
     $('bloqueo-mensaje').textContent = error.code === '23505'
@@ -350,20 +365,10 @@ $('f').addEventListener('click', e => {
 });
 
 // Mostrar el formulario de forma progresiva para que la reserva sea sencilla.
-const pasoDia = $('dias').closest('fieldset');
-const pasoHora = $('horas').closest('fieldset');
-pasoDia.classList.add('paso'); pasoDia.dataset.paso = 'dia';
-pasoHora.classList.add('paso'); pasoHora.dataset.paso = 'hora';
-pasoDia.querySelector('legend').textContent = '3. Escoge la fecha';
-pasoHora.querySelector('legend').textContent = '3. Escoge fecha y hora';
 function mostrarPasos() {
-  const pasos = {
-    dia: Boolean(elegido('chica')),
-    chica: Boolean(elegido('servicio')),
-    hora: Boolean(elegido('chica')),
-    nombre: Boolean(elegido('hora') && $('fecha').value),
-    pago: Boolean($('nombre').value.trim())
-  };
+  const s = Boolean(elegido('servicio')), c = s && Boolean(elegido('chica'));
+  const h = c && Boolean(elegido('hora'));
+  const pasos = { chica: s, dia: c, hora: c, nombre: h, pago: h && Boolean($('nombre').value.trim()) };
   document.querySelectorAll('.paso[data-paso]').forEach(el => {
     if (el.dataset.paso === 'servicio') return;
     const visible = pasos[el.dataset.paso] || false;
@@ -384,13 +389,15 @@ $('dias').onclick = e => {
   mostrarPasos();
 };
 function avisarAnticipo() {
+  const sv = elegido('servicio'), hr = elegido('hora');
+  $('resumen').textContent = sv && hr ? `Tu cita: ${sv}, ${fmt(new Date($('fecha').value + 'T12:00:00Z'), {weekday:'long', day:'numeric', month:'long'})} a las ${texto12(Number(hr))} con ${elegido('chica')}. Total $${INFO[sv][1]}.` : '';
   if (elegido('pago') === 'Cashea') {
     $('anticipo').textContent = '🛍️ Con Cashea, el negocio te confirmará por WhatsApp las condiciones para apartar tu cita.';
     return;
   }
   const s = elegido('servicio');
   const monto = s ? `el 50% de ${s}: $${(INFO[s][1] / 2).toFixed(2)}` : 'el 50% del servicio que escojas';
-  $('anticipo').textContent = `⚠️ Importante: para reservar debes pasar ${monto}. Así la cita queda totalmente para ti.`;
+  $('anticipo').textContent = `Para reservar debes pasar ${monto}. Así la cita queda totalmente para ti.`;
 }
 avisarAnticipo();
 $('f').addEventListener('click', avisarAnticipo);
@@ -402,25 +409,7 @@ $('nombre').addEventListener('focus', () => {
   setTimeout(() => $('nombre').scrollIntoView({ behavior: 'smooth', block: 'center' }), 220);
 });
 
-function reservar() {
-  actualizar();
-  const s = elegido('servicio'), h = elegido('hora'), n = $('nombre').value.trim();
-  const falta = !s ? 'un servicio' : !elegido('chica') ? 'una especialista' : !h ? 'una hora' : !n ? 'tu nombre' : !elegido('pago') ? 'la forma de pago' : '';
-  if (falta) { $('aviso').textContent = `Falta ${falta}.`; return; }
-  const [anio, mes, numeroDia] = $('fecha').value.split('-').map(Number);
-  const fechaElegida = new Date(Date.UTC(anio, mes - 1, numeroDia));
-  const nombreDia = new Intl.DateTimeFormat('es-VE', { weekday: 'long', timeZone: 'UTC' }).format(fechaElegida);
-  const dia = `${nombreDia} ${String(numeroDia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${anio}`;
-  const msg = `Hola, Mi SPAcio. Soy ${n} y quiero una cita de ${s} con la ${elegido('chica').toLowerCase()} el ${dia} a las ${texto12(Number(h))}. El precio del servicio es $${INFO[s][1]}. Entiendo que para reservar la cita debo pasar el 50% ($${(INFO[s][1] / 2).toFixed(2)}) y así queda totalmente mía.\n\n✅ Datos del pago móvil:\nC.I. 32407203\nMercantil\nCelular: 0412-3219804\nPasar el comprobante de pago por aquí.`;
-  const final = elegido('pago') === 'Cashea' ? `${msg.split('El precio del servicio')[0]}El precio del servicio es $${INFO[s][1]} y quiero pagar con Cashea. ¿Me confirman las condiciones para apartar la cita?` : msg;
-  const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(final)}`;
-  const a = Object.assign(document.createElement('a'), {href: url, target: '_blank', rel: 'noopener'});
-  document.body.append(a); a.click(); a.remove();
-}
-$('enviar').onclick = reservar;
-$('f').onsubmit = e => { e.preventDefault(); reservar(); };
-
-// Mensaje final de Pago MÃ³vil con los datos oficiales de cobro.
+// Mensaje final de Pago Móvil con los datos oficiales de cobro.
 const reservarConDatosPago = () => {
   actualizar();
   const s = elegido('servicio'), h = elegido('hora'), n = $('nombre').value.trim();
@@ -431,7 +420,7 @@ const reservarConDatosPago = () => {
   const nombreDia = new Intl.DateTimeFormat('es-VE', { weekday: 'long', timeZone: 'UTC' }).format(fechaElegida);
   const dia = `${nombreDia} ${String(numeroDia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${anio}`;
   const msg = `Hola, Mi SPAcio. Soy ${n} y quiero una cita de ${s} con la ${elegido('chica').toLowerCase()} el ${dia} a las ${texto12(Number(h))}. El precio del servicio es $${INFO[s][1]}. Entiendo que para reservar la cita debo pasar el 50% ($${(INFO[s][1] / 2).toFixed(2)}) y así queda totalmente mía.\n\n✅ Datos del pago móvil:\nC.I. 32407203\nMercantil\nCelular: 0412-3219804\nPasar el comprobante de pago por aquí.`;
-  const final = elegido('pago') === 'Cashea' ? `${msg.split('El precio del servicio')[0]}El precio del servicio es $${INFO[s][1]} y quiero pagar con Cashea. Â¿Me confirman las condiciones para apartar la cita?` : msg;
+  const final = elegido('pago') === 'Cashea' ? `${msg.split('El precio del servicio')[0]}El precio del servicio es $${INFO[s][1]} y quiero pagar con Cashea. ¿Me confirman las condiciones para apartar la cita?` : msg;
   const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(final)}`;
   const a = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener' });
   document.body.append(a); a.click(); a.remove();
@@ -445,7 +434,7 @@ function posponerReservacion() {
   const servicio = elegido('servicio') || 'el servicio reservado';
   const especialista = elegido('chica') || 'la especialista asignada';
   const hora = elegido('hora') ? ` a las ${texto12(Number(elegido('hora')))}` : '';
-  const fecha = $('fecha').value ? ` del ${$('fecha').value}` : '';
+  const fecha = $('fecha').value ? ` del ${fmt(new Date($('fecha').value + 'T12:00:00Z'), {weekday:'long', day:'numeric', month:'long'})}` : '';
   const saludo = nombre ? `Soy ${nombre}` : 'Soy una cliente';
   const mensaje = `Hola, Mi SPAcio. ${saludo}. Necesito posponer mi reservación de ${servicio} con ${especialista}${fecha}${hora}. Por favor, ayúdenme a coordinar otro día y horario disponible. Gracias.`;
   const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
@@ -454,3 +443,5 @@ function posponerReservacion() {
 }
 
 $('posponer').onclick = posponerReservacion;
+
+void conectar();

@@ -6,24 +6,21 @@
 <title>Mi SPAcio · Bienestar y estética en Yagua</title>
 <link rel="icon" type="image/png" href="logo-mispacio.png">
 <link rel="apple-touch-icon" href="logo-mispacio.png">
-<meta name="claude:search" content="Página web de Mi SPAcio, centro de bienestar y estética en Yagua, Carabobo. Muestra sus tratamientos, permite elegir servicio, día y hora para pedir una cita por WhatsApp y abre la ubicación en Google Maps. Diseño para celular en verde salvia, marfil y dorado.">
+<meta name="description" content="Mi SPAcio en Yagua, Carabobo: faciales, pestañas, micropigmentación, masajes y manicura. Reserva tu cita por WhatsApp.">
+<meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="fondo" aria-hidden="true">
-  <u></u><u></u><u></u>
-  <s></s><s></s><s></s><s></s><s></s><s></s><s></s><s></s>
-</div>
 <main>
 <header class="portada">
   <p class="estado" id="estado" role="status"></p>
-  <img class="logo-marca" src="logo-mispacio.png" alt="Logo de Mi SPAcio" width="112" height="112" fetchpriority="high">
+  <img class="logo-marca" src="logo-mispacio.png" alt="Logo de Mi SPAcio" width="240" height="240" fetchpriority="high">
   <h1 class="marca" aria-label="Mi SPAcio">Mi<span class="marca-spa">SPA</span>cio</h1>
   <p class="lema">Tu refugio de bienestar, estética y cuidado personal</p>
-  <a class="boton" href="#reserva">Reservar mi cita →</a>
+  <a class="boton" href="#reserva">Reservar mi cita</a>
 </header>
 
 <section id="reserva">
@@ -31,24 +28,25 @@
   <p class="nota">Elige pago móvil o Cashea y envía tu solicitud por WhatsApp.</p>
   <form id="f">
     <fieldset class="paso paso--visible" data-paso="servicio"><legend>1. Elige tu servicio</legend><div class="grupo" id="servicios"></div></fieldset>
-    <fieldset><legend>Día</legend><div class="dias" id="dias"></div></fieldset>
+    <fieldset class="paso" data-paso="chica"><legend>2. Elige tu especialista</legend><div class="grupo" id="chicas">
+      <label class="op"><input type="radio" name="chica" value="Especialista 1"><span>Especialista 1</span></label>
+      <label class="op"><input type="radio" name="chica" value="Especialista 2"><span>Especialista 2</span></label>
+      <label class="op"><input type="radio" name="chica" value="Especialista 3"><span>Especialista 3</span></label>
+    </div></fieldset>
+    <fieldset class="paso" data-paso="dia"><legend>3. Escoge la fecha</legend><div class="dias" id="dias"></div></fieldset>
     <button type="button" class="abrir paso" data-paso="dia" id="abrir"></button>
     <input type="hidden" id="fecha">
     <dialog id="cal" aria-label="Calendario">
       <div class="cabeza"><strong>Elige tu día</strong><button type="button" id="cerrar" aria-label="Cerrar">✕</button></div>
       <div id="meses"></div>
     </dialog>
-    <fieldset class="paso" data-paso="chica"><legend>2. Elige tu especialista</legend><div class="grupo" id="chicas">
-      <label class="op"><input type="radio" name="chica" value="Especialista 1"><span>Especialista 1</span></label>
-      <label class="op"><input type="radio" name="chica" value="Especialista 2"><span>Especialista 2</span></label>
-      <label class="op"><input type="radio" name="chica" value="Especialista 3"><span>Especialista 3</span></label>
-    </div></fieldset>
-    <fieldset><legend>Hora</legend><p class="nota nota--compacta">🟢 Las horas en verde están disponibles.<br>🔴 Las horas en rojo están ocupadas.</p><div class="grupo horas" id="horas"></div></fieldset>
-    <label class="campo paso" data-paso="nombre">5. Escribe tu nombre<input id="nombre" autocomplete="name" placeholder="Nombre y apellido"></label>
+    <fieldset class="paso" data-paso="hora"><legend>4. Elige la hora</legend><p class="nota">En verde las disponibles, en rojo las ocupadas.</p><div class="grupo horas" id="horas"></div></fieldset>
+    <label class="campo paso" data-paso="nombre">5. Escribe tu nombre <input id="nombre" autocomplete="name" placeholder="Nombre y apellido"></label>
     <fieldset class="paso" data-paso="pago"><legend>6. Elige la forma de pago</legend><div class="grupo" id="pago">
       <label class="op"><input type="radio" name="pago" value="Pago móvil"><span class="movil"><i aria-hidden="true">📲</i>Pago móvil<small>50% de anticipo para reservar tu cita</small></span></label>
-      <label class="op"><input type="radio" name="pago" value="Cashea"><span class="cashea"><img src="data:image/png;base64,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" alt="Cashea"><small>Inicial y cuotas</small></span></label>
+      <label class="op"><input type="radio" name="pago" value="Cashea"><span class="cashea"><img src="cashea.png" alt="Cashea"><small>Inicial y cuotas</small></span></label>
     </div></fieldset>
+    <p class="resumen" id="resumen" aria-live="polite"></p>
     <p class="alerta" id="anticipo" aria-live="polite"></p>
     <button type="button" class="boton" id="enviar">Reservar por WhatsApp</button>
     <button type="button" class="boton boton-secundario" id="posponer">Posponer mi reservación</button>
@@ -56,23 +54,12 @@
   </form>
 </section>
 
-<section>
-  <h2>Nuestros tratamientos</h2>
-  <div class="bento">
-    <div><i>🌿</i><strong>Tratamientos faciales</strong><small>Limpieza e hidratación para dejar tu piel fresca, suave y luminosa.</small></div>
-    <div><i>👁️</i><strong>Extensiones de pestañas</strong><small>Pestañas más largas y abundantes para resaltar tu mirada sin usar rímel.</small></div>
-    <div><i>✒️</i><strong>Micropigmentación</strong><small>Pigmento aplicado en la piel para definir cejas o labios con un color duradero.</small></div>
-    <div><i>💆‍♀️</i><strong>Masajes</strong><small>Un momento de calma para relajar los músculos y liberar el estrés.</small></div>
-    <div><i>💅</i><strong>Manicura</strong><small>Limado, cuidado de cutículas y esmaltado para lucir manos arregladas.</small></div>
-  </div>
-</section>
-
 <section class="mapa">
-  <a class="boton boton--tiktok" href="https://www.tiktok.com/@mispaciovzla?_r=1&_t=ZS-9CgOsJbqgEv" target="_blank" rel="noopener">TikTok · @mispaciovzla</a>
   <h2>Visítanos</h2>
   <p>C. José Rafael Pocaterra, Yagua,<br>Guacara 2015, Carabobo, Venezuela</p>
   <a class="boton" href="https://maps.app.goo.gl/uhEHRNm2yvpzK7Jf8?g_st=iw" target="_blank" rel="noopener">📍 Abrir en Google Maps</a>
-  <a class="boton boton--instagram" href="https://www.instagram.com/ak_torrealba" target="_blank" rel="noopener">📸 Síguenos: @ak_torrealba</a>
+  <a class="boton boton--instagram" href="https://www.instagram.com/ak_torrealba" target="_blank" rel="noopener">📸 Instagram</a>
+  <a class="boton boton--tiktok" href="https://www.tiktok.com/@mispaciovzla?_r=1&_t=ZS-9CgOsJbqgEv" target="_blank" rel="noopener">🎵 TikTok</a>
 </section>
 </main>
 <dialog id="duena" class="dialogo-duena" aria-labelledby="duena-titulo">
