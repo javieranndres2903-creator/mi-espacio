@@ -150,9 +150,9 @@ dialog::backdrop{background:#000c}
   .nota{line-height:1.4}
   #servicios{gap:8px}
   .op-servicio>span{padding:11px 9px;gap:6px;overflow:hidden}
-  .servicio-titulo{min-width:0;align-items:flex-start;gap:5px;font-size:.78rem;line-height:1.15}
+  .servicio-titulo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;min-width:0;align-items:start;gap:5px;font-size:.78rem;line-height:1.15;overflow-wrap:anywhere}
   .servicio-titulo i{font-size:1rem;flex:0 0 auto}
-  .servicio-titulo em{font-size:.9rem;line-height:1;margin-left:auto;flex:0 0 auto}
+  .servicio-titulo em{font-size:.84rem;line-height:1;white-space:nowrap;margin-left:2px;align-self:start}
   .op-servicio small{font-size:.67rem;line-height:1.25;overflow-wrap:anywhere}
   .servicio-accion{font-size:.64rem;padding-top:6px;line-height:1.1}
   .servicio-accion b{font-size:1rem}
