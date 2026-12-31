@@ -18,7 +18,7 @@ const $ = id => document.getElementById(id);
 const zona = 'America/Caracas';
 const hoy = () => new Intl.DateTimeFormat('en-CA', {timeZone: zona, year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
 const horaAhora = () => Number(new Intl.DateTimeFormat('en-GB', {timeZone: zona, hour:'2-digit', hourCycle:'h23'}).format(new Date()));
-const texto12 = h => `${h % 12 || 12}:00 ${h < 12 ? 'a. m.' : 'p. m.'}`;
+const texto12 = h => `${h % 12 || 12}:00 ${h < 12 ? 'am' : 'pm'}`;
 const opcion = (nombre, valor, texto, extra = '') => `<label class="op"><input type="radio" name="${nombre}" value="${valor}" ${extra}><span>${texto}</span></label>`;
 const elegido = nombre => document.querySelector(`[name="${nombre}"]:checked`)?.value;
 const marcado = {};
@@ -388,6 +388,11 @@ avisarAnticipo();
 $('f').addEventListener('click', avisarAnticipo);
 $('f').addEventListener('click', () => { actualizar(); mostrarPasos(); });
 $('f').oninput = () => { $('aviso').textContent = ''; mostrarPasos(); };
+
+// Mantiene el campo visible cuando aparece el teclado del celular.
+$('nombre').addEventListener('focus', () => {
+  setTimeout(() => $('nombre').scrollIntoView({ behavior: 'smooth', block: 'center' }), 220);
+});
 
 function reservar() {
   actualizar();

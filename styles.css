@@ -1466,6 +1466,45 @@ body {
   color: #fffdf5;
 }
 
+/* Interacción táctil suave y cómoda en celulares. */
+@media (hover: none) {
+  button,
+  a,
+  input,
+  select,
+  .op span {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  .op span {
+    transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease, background .2s ease, border-color .2s ease;
+  }
+
+  button:active,
+  a:active {
+    transform: scale(.97);
+  }
+
+  .op input:checked + span,
+  #servicios .op input:checked + span {
+    transform: scale(1.015);
+  }
+
+  .campo input,
+  .panel-duena select {
+    min-height: 50px;
+    scroll-margin-bottom: 180px;
+    font-size: 16px;
+  }
+
+  #nombre {
+    scroll-margin-top: 24px;
+    scroll-margin-bottom: 220px;
+  }
+}
+
 .barra a:hover,
 .barra a:focus-visible {
   background: rgba(216, 180, 77, .18);
