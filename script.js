@@ -38,7 +38,15 @@ const DESC = {
   'Masajes': 'Relaja los músculos y libera el estrés.',
   'Manicura': 'Limado, cutículas y esmaltado.'
 };
-$('servicios').innerHTML = SERVICIOS.map(s => opcion('servicio', s, `${s}<em>$${INFO[s][1]}</em><small>${DESC[s]}</small>`)).join('');
+const GUIA_SERVICIO = {
+  'Tratamiento facial': 'Ven con el rostro limpio y sin maquillaje.',
+  'Extensiones de pesta\u00f1as': 'Evita r\u00edmel y aceites en las pesta\u00f1as.',
+  'Micropigmentaci\u00f3n': 'Trae una referencia del dise\u00f1o que deseas.',
+  'Masajes': 'Indica si tienes alguna molestia o zona sensible.',
+  'Manicura': 'Elige tu color o trae una referencia de dise\u00f1o.'
+};
+const opcionServicio = s => `<label class="op op-servicio"><input type="radio" name="servicio" value="${s}"><span><b class="servicio-titulo"><i aria-hidden="true">${INFO[s][0]}</i>${s}<em>$${INFO[s][1]}</em></b><small>${DESC[s]}</small><small class="servicio-guia">${GUIA_SERVICIO[s]}</small><strong class="servicio-accion">Elegir servicio <b aria-hidden="true">›</b></strong></span></label>`;
+$('servicios').innerHTML = SERVICIOS.map(opcionServicio).join('');
 
 function pintarDias(fechaId = 'fecha', diasId = 'dias', abrirId = 'abrir', calId = 'cal', mesesId = 'meses', textoAbrir = 'Ver más fechas') {
   const fecha = $(fechaId), dias = $(diasId), abrir = $(abrirId);

@@ -43,8 +43,8 @@
     <fieldset class="paso" data-paso="hora"><legend>4. Elige la hora</legend><p class="nota">En verde las disponibles, en rojo las ocupadas.</p><div class="grupo horas" id="horas"></div></fieldset>
     <label class="campo paso" data-paso="nombre">5. Escribe tu nombre <input id="nombre" autocomplete="name" placeholder="Nombre y apellido"></label>
     <fieldset class="paso" data-paso="pago"><legend>6. Elige la forma de pago</legend><div class="grupo" id="pago">
-      <label class="op"><input type="radio" name="pago" value="Pago móvil"><span class="movil"><i aria-hidden="true">📲</i>Pago móvil<small>50% de anticipo para reservar tu cita</small></span></label>
-      <label class="op"><input type="radio" name="pago" value="Cashea"><span class="cashea"><img src="cashea.png" alt="Cashea"><small>Inicial y cuotas</small></span></label>
+      <label class="op op-pago"><input type="radio" name="pago" value="Pago móvil"><span class="movil"><strong class="pago-movil-logo"><b>Pago</b><b>Móvil</b></strong><i class="banco-icono" aria-hidden="true"><b>cc</b><span>▦</span><em>●</em></i><small>50% de anticipo para reservar tu cita</small><strong class="pago-accion">Elegir Pago móvil <b aria-hidden="true">›</b></strong></span></label>
+      <label class="op op-pago"><input type="radio" name="pago" value="Cashea"><span class="cashea"><strong class="cashea-logo"><img src="cashea.png" alt="Cashea"></strong><small>Inicial y cuotas</small><strong class="pago-accion">Elegir Cashea <b aria-hidden="true">›</b></strong></span></label>
     </div></fieldset>
     <p class="resumen" id="resumen" aria-live="polite"></p>
     <p class="alerta" id="anticipo" aria-live="polite"></p>
