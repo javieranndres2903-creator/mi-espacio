@@ -1138,6 +1138,52 @@ footer {
   backdrop-filter: blur(14px);
 }
 
+.boton-secundario {
+  margin-top: 10px;
+  border: 1px solid rgba(216, 180, 77, .6);
+  background: linear-gradient(145deg, #17181b, #302817);
+  color: #efd276;
+  box-shadow: 0 7px 16px rgba(0, 0, 0, .16);
+}
+
+.boton-secundario:hover {
+  border-color: #efd276;
+  background: linear-gradient(145deg, #29251b, #51401d);
+}
+
+#f > #posponer { order: 9; }
+#f > #aviso { order: 10; }
+
+#f > #posponer.boton-secundario {
+  width: auto;
+  align-self: center;
+  margin: 4px auto 2px;
+  padding: 10px 18px;
+  border: 1px solid rgba(216, 180, 77, .5);
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: #8f6d20;
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+#f > #posponer.boton-secundario::before {
+  margin-right: 7px;
+  content: "↻";
+  color: #b88a28;
+  font-size: 1rem;
+}
+
+#f > #posponer.boton-secundario:hover,
+#f > #posponer.boton-secundario:focus-visible {
+  border-color: #d8b44d;
+  background: rgba(216, 180, 77, .1);
+  color: #6d5115;
+  box-shadow: 0 5px 12px rgba(216, 180, 77, .12);
+  transform: translateY(-1px);
+}
+
 .barra a {
   flex: 1;
   padding: 10px 2px;

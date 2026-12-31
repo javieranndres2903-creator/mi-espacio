@@ -436,3 +436,21 @@ const reservarConDatosPago = () => {
   const a = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener' });
   document.body.append(a); a.click(); a.remove();
 };
+
+$('enviar').onclick = reservarConDatosPago;
+$('f').onsubmit = e => { e.preventDefault(); reservarConDatosPago(); };
+
+function posponerReservacion() {
+  const nombre = $('nombre').value.trim();
+  const servicio = elegido('servicio') || 'el servicio reservado';
+  const especialista = elegido('chica') || 'la especialista asignada';
+  const hora = elegido('hora') ? ` a las ${texto12(Number(elegido('hora')))}` : '';
+  const fecha = $('fecha').value ? ` del ${$('fecha').value}` : '';
+  const saludo = nombre ? `Soy ${nombre}` : 'Soy una cliente';
+  const mensaje = `Hola, Mi SPAcio. ${saludo}. Necesito posponer mi reservación de ${servicio} con ${especialista}${fecha}${hora}. Por favor, ayúdenme a coordinar otro día y horario disponible. Gracias.`;
+  const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
+  const a = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener' });
+  document.body.append(a); a.click(); a.remove();
+}
+
+$('posponer').onclick = posponerReservacion;
