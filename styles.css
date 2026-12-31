@@ -143,6 +143,11 @@ dialog::backdrop{background:#000c}
 .logo-marca{display:block;aspect-ratio:1/1;object-fit:cover;object-position:center;border:4px solid #f4dc92;background:#17120a;padding:5px;box-shadow:0 0 0 2px #d9b25a66,0 0 55px #d9b25a55,0 12px 28px #0008}
 
 @media(max-width:480px){
+  section{padding:26px 0}
+  h2{font-size:1.65rem;line-height:1.2}
+  form{gap:10px;margin-top:16px}
+  .paso.paso--visible{margin-top:8px}
+  .nota{line-height:1.4}
   #servicios{gap:8px}
   .op-servicio>span{padding:11px 9px;gap:6px;overflow:hidden}
   .servicio-titulo{min-width:0;align-items:flex-start;gap:5px;font-size:.78rem;line-height:1.15}
