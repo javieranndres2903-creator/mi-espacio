@@ -1,5 +1,4 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { supabaseUrl, supabaseKey, ownerEmail } from './supabase-config.js';
 
 const WHATSAPP = '584124175346';
 // Turnos por especialista (9:00 a. m. a 6:00 p. m.; cierre a las 7:00 p. m.)
@@ -398,7 +397,7 @@ function reservar() {
   const fechaElegida = new Date(Date.UTC(anio, mes - 1, numeroDia));
   const nombreDia = new Intl.DateTimeFormat('es-VE', { weekday: 'long', timeZone: 'UTC' }).format(fechaElegida);
   const dia = `${nombreDia} ${String(numeroDia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${anio}`;
-  const msg = `Hola, Mi SPAcio. Soy ${n} y quiero una cita de ${s} con la ${elegido('chica').toLowerCase()} el ${dia} a las ${texto12(Number(h))}. El precio del servicio es $${INFO[s][1]}. Entiendo que para reservar la cita debo pasar el 50% ($${(INFO[s][1] / 2).toFixed(2)}) y así queda totalmente para mí. ¿Me indican los datos para pagar y enviar el capture?`;
+  const msg = `Hola, Mi SPAcio. Soy ${n} y quiero una cita de ${s} con la ${elegido('chica').toLowerCase()} el ${dia} a las ${texto12(Number(h))}. El precio del servicio es $${INFO[s][1]}. Entiendo que para reservar la cita debo pasar el 50% ($${(INFO[s][1] / 2).toFixed(2)}) y así queda totalmente mía.\n\n✅ Datos del pago móvil:\nC.I. 32407203\nMercantil\nCelular: 0412-3219804\nPasar el comprobante de pago por aquí.`;
   const final = elegido('pago') === 'Cashea' ? `${msg.split('El precio del servicio')[0]}El precio del servicio es $${INFO[s][1]} y quiero pagar con Cashea. ¿Me confirman las condiciones para apartar la cita?` : msg;
   const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(final)}`;
   const a = Object.assign(document.createElement('a'), {href: url, target: '_blank', rel: 'noopener'});
@@ -417,12 +416,13 @@ const reservarConDatosPago = () => {
   const fechaElegida = new Date(Date.UTC(anio, mes - 1, numeroDia));
   const nombreDia = new Intl.DateTimeFormat('es-VE', { weekday: 'long', timeZone: 'UTC' }).format(fechaElegida);
   const dia = `${nombreDia} ${String(numeroDia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${anio}`;
-  const pago = `Para reservar la cita y dejarla apartada exclusivamente para ti, debes realizar el pago del 50% del servicio adquirido. Datos de Pago MÃ³vil: C.I. 32407203, banco Mercantil, telÃ©fono 04123219804. Luego envÃ­a el capture del pago por este mismo medio.`;
-  const msg = `Hola, Mi SPAcio. Soy ${n} y quiero una cita de ${s} con la ${elegido('chica').toLowerCase()} el ${dia} a las ${texto12(Number(h))}. El precio del servicio es $${INFO[s][1]}. Entiendo que para reservar la cita debo pasar el 50% ($${(INFO[s][1] / 2).toFixed(2)}) y asÃ­ queda totalmente para mÃ­. ${pago}`;
+  const msg = `Hola, Mi SPAcio. Soy ${n} y quiero una cita de ${s} con la ${elegido('chica').toLowerCase()} el ${dia} a las ${texto12(Number(h))}. El precio del servicio es $${INFO[s][1]}. Entiendo que para reservar la cita debo pasar el 50% ($${(INFO[s][1] / 2).toFixed(2)}) y así queda totalmente mía.\n\n✅ Datos del pago móvil:\nC.I. 32407203\nMercantil\nCelular: 0412-3219804\nPasar el comprobante de pago por aquí.`;
   const final = elegido('pago') === 'Cashea' ? `${msg.split('El precio del servicio')[0]}El precio del servicio es $${INFO[s][1]} y quiero pagar con Cashea. Â¿Me confirman las condiciones para apartar la cita?` : msg;
   const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(final)}`;
   const a = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener' });
   document.body.append(a); a.click(); a.remove();
 };
 $('enviar').onclick = reservarConDatosPago;
-$('f').onsubmit = e => { e.preventDefault(); reservarConDatosPago(); };
+  const msg = `Hola, Mi SPAcio. Soy ${n} y quiero una cita de ${s} con la ${elegido('chica').toLowerCase()} el ${dia} a las ${texto12(Number(h))}. El precio del servicio es $${INFO[s][1]}. Entiendo que para reservar la cita debo pasar el 50% ($${(INFO[s][1] / 2).toFixed(2)}) y así queda totalmente mía.
+
+${pago}`;
