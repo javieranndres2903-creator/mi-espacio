@@ -130,10 +130,12 @@ dialog::backdrop{background:#000c}
   font-weight: 700;
 }
 .mapa > .boton--tiktok {
-  background: linear-gradient(120deg, #050505, #242424 65%, #fe2c55);
+  background: linear-gradient(110deg, #050505 0%, #111 38%, #00f2ea 72%, #ff0050 100%);
   color: #fff;
   border: 0;
   font-weight: 700;
+  text-shadow: 1px 1px 0 #fe2c55, -1px -1px 0 #00f2ea;
+  box-shadow: 0 8px 20px #00f2ea22, 0 8px 20px #ff005022;
 }
 .mapa > .boton--instagram,
 .mapa > .boton--tiktok { font-size: 0; }
