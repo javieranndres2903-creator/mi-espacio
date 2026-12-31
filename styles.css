@@ -143,8 +143,8 @@ dialog::backdrop{background:#000c}
 .mapa > .boton--tiktok::after { content: "TikTok · @mispaciovzla"; font-size: 1rem; }
 
 /* Logo circular, centrado y con acabado elegante. */
-.logo-marca{display:block;aspect-ratio:1/1;object-fit:cover;object-position:center;border:4px solid #f4dc92;background:#17120a;padding:5px;box-shadow:0 0 0 2px #d9b25a66,0 0 55px #d9b25a55,0 12px 28px #0008;animation:logo-neon 4.8s ease-in-out infinite}
-@keyframes logo-neon{0%,100%{box-shadow:0 0 0 2px #d9b25a66,0 0 42px #d9b25a44,0 12px 28px #0008}50%{box-shadow:0 0 0 3px #f4dc92aa,0 0 72px #d9b25a99,0 12px 28px #0008}}
+.logo-marca{display:block;aspect-ratio:1/1;object-fit:cover;object-position:center;border:4px solid #f4dc92;background:#17120a;padding:5px;box-shadow:0 0 0 2px #d9b25a66,0 0 55px #d9b25a55,0 12px 28px #0008;animation:logo-neon 3.4s ease-in-out infinite}
+@keyframes logo-neon{0%,100%{filter:brightness(1);box-shadow:0 0 0 2px #d9b25a55,0 0 28px #d9b25a33,0 12px 28px #0008}50%{filter:brightness(1.15);box-shadow:0 0 0 4px #f4dc92dd,0 0 95px #d9b25acc,0 0 145px #d9b25a55,0 12px 28px #0008}}
 
 @media(max-width:480px){
   section{padding:26px 0}
