@@ -322,6 +322,14 @@ function programarActualizacion() {
 }
 programarActualizacion();
 document.addEventListener('visibilitychange', actualizar);
+
+// Evita que un enlace de la barra inferior conserve el estado de toque/foco
+// cuando el usuario vuelve desde WhatsApp, Maps o Instagram.
+document.querySelectorAll('.barra a').forEach(enlace => {
+  enlace.addEventListener('click', () => {
+    setTimeout(() => enlace.blur(), 120);
+  });
+});
 $('abrir').onclick = () => { actualizar(); pintarCalendario(); $('cal').showModal(); $('cal').scrollTop = 0; };
 $('cerrar').onclick = () => $('cal').close();
 $('meses').onclick = e => {

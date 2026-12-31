@@ -1664,6 +1664,17 @@ dialog::backdrop { background: rgba(6, 7, 9, .82); }
   color: #e0c15e;
 }
 
+.barra a:first-child,
+.barra a:first-child:hover,
+.barra a:first-child:focus,
+.barra a:first-child:focus-visible,
+.barra a:first-child:active {
+  background: linear-gradient(145deg, #17181b, #302817) !important;
+  border-color: rgba(216, 180, 77, .32) !important;
+  color: #fffdf5 !important;
+  box-shadow: none !important;
+}
+
 .barra {
   background: linear-gradient(135deg, #08090b 0%, #121315 62%, #211b10 100%) !important;
   border-color: rgba(216, 180, 77, .72) !important;
