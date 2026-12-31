@@ -146,6 +146,14 @@ dialog::backdrop{background:#000c}
 .logo-marca{display:block;aspect-ratio:1/1;object-fit:cover;object-position:center;border:4px solid #f4dc92;background:#17120a;padding:5px;box-shadow:0 0 0 2px #d9b25a66,0 0 42px #d9b25a55,0 12px 28px #0008;animation:logo-neon 4s ease-in-out infinite}
 @keyframes logo-neon{0%,100%{filter:drop-shadow(0 0 5px #d9b25a66);box-shadow:0 0 0 2px #d9b25a55,0 0 32px #d9b25a44,0 12px 28px #0008}50%{filter:drop-shadow(0 0 12px #f4dc92) drop-shadow(0 0 24px #d9b25acc);box-shadow:0 0 0 2px #f4dc92cc,0 0 78px #d9b25acc,0 0 120px #d9b25a44,0 12px 28px #0008}}
 
+/* Interacciones suaves para botones, enlaces y opciones seleccionables. */
+.boton,.abrir,.enlace-duena,.barra a,.op>span{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease,border-color .2s ease,background .2s ease}
+.boton:hover,.enlace-duena:hover,.barra a:hover{transform:translateY(-3px);filter:brightness(1.08);box-shadow:0 10px 24px #d9b25a33}
+.boton:active,.abrir:active,.enlace-duena:active,.barra a:active{transform:translateY(0) scale(.97);filter:brightness(.96)}
+.op:hover>span{transform:translateY(-3px);box-shadow:0 10px 22px #d9b25a26}
+.op input:checked+span{animation:opcion-seleccionada .35s ease-out}
+@keyframes opcion-seleccionada{0%{transform:scale(.98)}70%{transform:scale(1.015)}100%{transform:scale(1)}}
+
 @media(max-width:480px){
   section{padding:26px 0}
   h2{font-size:1.65rem;line-height:1.2}
