@@ -25,7 +25,20 @@
 
 <section id="reserva">
   <h2>Agenda tu cita</h2>
-  <p class="nota">Elige pago móvil o Cashea y envía tu solicitud por WhatsApp.</p>
+  <p class="nota">Sigue estos pasos para solicitar tu cita. Te acompañamos durante el proceso.</p>
+  <aside class="guia-reserva" aria-label="Pasos para reservar">
+    <h3>¿Primera vez? Así reservas</h3>
+    <ol class="progreso-reserva">
+      <li data-guia-paso="1"><span>1</span>Servicio</li>
+      <li data-guia-paso="2"><span>2</span>Especialista</li>
+      <li data-guia-paso="3"><span>3</span>Día</li>
+      <li data-guia-paso="4"><span>4</span>Hora</li>
+      <li data-guia-paso="5"><span>5</span>Tu nombre</li>
+      <li data-guia-paso="6"><span>6</span>Pago</li>
+      <li data-guia-paso="7"><span>7</span>WhatsApp</li>
+    </ol>
+    <p id="instruccion-reserva" aria-live="polite"></p>
+  </aside>
   <form id="f">
     <fieldset class="paso paso--visible" data-paso="servicio"><legend>1. Elige tu servicio</legend><div class="grupo" id="servicios"></div></fieldset>
     <fieldset class="paso" data-paso="chica"><legend>2. Elige tu especialista</legend><div class="grupo" id="chicas">
@@ -48,6 +61,7 @@
     </div></fieldset>
     <p class="resumen" id="resumen" aria-live="polite"></p>
     <p class="alerta" id="anticipo" aria-live="polite"></p>
+    <p class="nota confirmacion-reserva">Al tocar el botón se abrirá WhatsApp con un mensaje listo. Envíalo y espera la confirmación del negocio: la cita no queda reservada hasta que confirmen el pago.</p>
     <button type="button" class="boton" id="enviar">Reservar por WhatsApp</button>
     <button type="button" class="boton boton-secundario" id="posponer">Posponer mi reservación</button>
     <p id="aviso" role="alert"></p>
@@ -99,7 +113,33 @@
   <div class="cabeza"><strong>Elige el día</strong><button type="button" id="bloqueo-cerrar-cal" aria-label="Cerrar">✕</button></div>
   <div id="bloqueo-meses"></div>
 </dialog>
-<footer>© 2026 Mi SPAcio · Yagua, Carabobo<br><button type="button" id="abrir-duena" class="enlace-duena">Inicio de sesión como dueña</button><br><button type="button" id="abrir-agenda-completa" class="enlace-duena">Ver horario completo</button></footer>
+<dialog id="agenda-publica" class="agenda-publica-dialog" aria-labelledby="agenda-publica-titulo">
+  <div class="cabeza"><strong id="agenda-publica-titulo">Disponibilidad de las especialistas</strong><button type="button" id="cerrar-agenda-publica" aria-label="Cerrar">✕</button></div>
+  <p class="nota">Elige un día para consultar el horario de las tres especialistas. No se muestran datos personales.</p>
+  <p id="agenda-publica-estado" class="agenda-publica-estado" role="status">Conectando con la agenda…</p>
+  <div class="agenda-publica-layout">
+    <section class="calendario-publico">
+      <div class="navegacion-mes">
+        <button type="button" id="agenda-mes-anterior" aria-label="Mes anterior">‹</button>
+        <h3 id="agenda-mes-titulo"></h3>
+        <button type="button" id="agenda-mes-siguiente" aria-label="Mes siguiente">›</button>
+      </div>
+      <div id="agenda-calendario" class="agenda-calendario"></div>
+    </section>
+    <section class="horario-publico">
+      <h3 id="agenda-dia-titulo">Selecciona un día</h3>
+      <p class="nota">Los horarios se actualizan cuando el negocio registra o libera una cita.</p>
+      <div class="leyenda-agenda">
+        <span><i class="leyenda-reservada"></i>Cita reservada</span>
+        <span><i class="leyenda-disponible"></i>Disponible</span>
+        <span><i class="leyenda-pasada"></i>Hora pasada</span>
+      </div>
+      <div id="agenda-horario-publico" class="agenda-completa"></div>
+    </section>
+  </div>
+  <button type="button" id="actualizar-agenda-publica" class="boton boton-secundario">Actualizar disponibilidad</button>
+</dialog>
+<footer>© 2026 Mi SPAcio · Yagua, Carabobo<br><button type="button" id="abrir-duena" class="enlace-duena">Inicio de sesión como dueña</button><br><button type="button" id="abrir-agenda-completa" class="enlace-duena">Consultar disponibilidad</button></footer>
 <nav class="barra">
   <a href="#reserva">Reservar</a>
   <a href="https://wa.me/584124175346" target="_blank" rel="noopener">WhatsApp</a>

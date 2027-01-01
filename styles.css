@@ -42,6 +42,17 @@ legend,.campo{font-weight:600;margin-bottom:12px}
 .paso.paso--visible{animation:entra .3s ease both;margin-top:14px}
 .abrir.paso--visible{margin-top:0}
 @keyframes entra{from{opacity:0;transform:translateY(8px)}}
+.guia-reserva{margin-top:16px;padding:16px;background:linear-gradient(145deg,#211b10,#11100d);border:1px solid var(--linea);border-radius:16px}
+.guia-reserva h3{font-size:1.15rem;color:var(--oro2);margin-bottom:12px}
+.progreso-reserva{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none}
+.progreso-reserva li{display:flex;align-items:center;gap:6px;min-width:0;color:var(--suave);font-size:.76rem}
+.progreso-reserva li span{display:grid;place-items:center;flex:0 0 24px;height:24px;border:1px solid #625840;border-radius:50%;font-size:.72rem}
+.progreso-reserva li.actual{color:var(--texto);font-weight:700}
+.progreso-reserva li.actual span{background:var(--oro);border-color:var(--oro);color:#171000}
+.progreso-reserva li.completado{color:var(--verde)}
+.progreso-reserva li.completado span{border-color:var(--verde)}
+#instruccion-reserva{margin-top:12px;padding-top:10px;border-top:1px solid var(--linea);color:var(--texto);font-size:.9rem}
+.confirmacion-reserva{padding:12px 14px;border:1px solid var(--linea);border-radius:14px;background:#15130f}
 .grupo{display:grid;gap:10px}
 .op{position:relative;display:block}
 .op input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer}
@@ -142,6 +153,33 @@ dialog::backdrop{background:#000c}
 .agenda-hora.reservada{background:#3a1717;border-color:#9c4141;color:#ffb0a8}
 .agenda-hora.disponible{background:#10251b;border-color:#2f7a55;color:#79dfa7}
 .agenda-hora.pasada{background:#171717;border-color:#343434;color:#8d8d8d}
+.agenda-publica-dialog{width:min(1080px,calc(100% - 24px));max-height:92dvh}
+.agenda-publica-dialog>.nota{margin-bottom:8px}
+.agenda-publica-estado{font-size:.82rem;color:var(--verde);margin:8px 0 14px}
+.agenda-publica-layout{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(0,1.4fr);gap:20px}
+.calendario-publico,.horario-publico{min-width:0;background:#0d0c09;border:1px solid var(--linea);border-radius:16px;padding:14px}
+.navegacion-mes{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;text-align:center;margin-bottom:12px}
+.navegacion-mes h3,.horario-publico h3{font-size:1.05rem;text-transform:capitalize;color:var(--oro2)}
+.navegacion-mes button{height:38px;border:1px solid var(--linea);border-radius:50%;background:var(--carbon);font-size:1.5rem}
+.navegacion-mes button:disabled{opacity:.3}
+.agenda-calendario{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.agenda-dia-semana{padding:5px 0;color:var(--suave);font-size:.75rem}
+.agenda-calendario button,.agenda-calendario>span[aria-hidden]{aspect-ratio:1;min-width:0;border:1px solid transparent;border-radius:12px;background:var(--carbon);font-size:.9rem}
+.agenda-calendario button:not(:disabled):hover{border-color:var(--oro);background:#2b220f}
+.agenda-calendario button:disabled{opacity:.25}
+.agenda-calendario button[aria-pressed=true]{background:var(--oro);color:#171000;border-color:var(--oro)}
+.horario-publico h3{margin:0 0 8px}
+.horario-publico .agenda-completa{margin-top:12px}
+.agenda-sin-fecha{grid-column:1/-1;color:var(--suave);padding:24px 8px;text-align:center}
+#actualizar-agenda-publica{margin-top:16px}
+.leyenda-pasada{background:#8d8d8d}
+.horario-publico .agenda-especialista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.horario-publico .agenda-especialista h4{grid-column:1/-1}
+.horario-publico .agenda-hora{margin:0}
+@media(max-width:720px){
+  .agenda-publica-layout{grid-template-columns:1fr}
+  .horario-publico .agenda-completa{grid-template-columns:1fr}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 .paso:not(.paso--visible){display:none!important}
 .alerta{background:var(--carbon);border-radius:14px;padding:12px 16px;text-align:center}
@@ -197,6 +235,7 @@ dialog::backdrop{background:#000c}
 @media(max-width:480px){
   section{padding:26px 0}
   h2{font-size:1.65rem;line-height:1.2}
+  .progreso-reserva{grid-template-columns:repeat(2,minmax(0,1fr))}
   form{gap:10px;margin-top:16px}
   .paso.paso--visible{margin-top:8px}
   .nota{line-height:1.4}
