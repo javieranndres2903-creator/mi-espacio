@@ -83,6 +83,15 @@
     <p class="mensaje-duena" id="bloqueo-mensaje" role="status"></p>
     <h3>Horas bloqueadas para esta fecha</h3>
     <div id="lista-bloqueos" class="lista-bloqueos"></div>
+    <section id="agenda-completa-duena" class="agenda-completa-duena">
+      <h3>Horario completo de las especialistas</h3>
+      <p class="nota" id="agenda-completa-fecha"></p>
+      <div class="leyenda-agenda">
+        <span><i class="leyenda-reservada"></i>Cita reservada</span>
+        <span><i class="leyenda-disponible"></i>Disponible</span>
+      </div>
+      <div id="agenda-completa" class="agenda-completa"></div>
+    </section>
     <button class="boton boton-secundario" type="button" id="salir-duena">Cerrar sesión</button>
   </section>
 </dialog>
@@ -90,7 +99,7 @@
   <div class="cabeza"><strong>Elige el día</strong><button type="button" id="bloqueo-cerrar-cal" aria-label="Cerrar">✕</button></div>
   <div id="bloqueo-meses"></div>
 </dialog>
-<footer>© 2026 Mi SPAcio · Yagua, Carabobo<br><button type="button" id="abrir-duena" class="enlace-duena">Inicio de sesión como dueña</button></footer>
+<footer>© 2026 Mi SPAcio · Yagua, Carabobo<br><button type="button" id="abrir-duena" class="enlace-duena">Inicio de sesión como dueña</button><br><button type="button" id="abrir-agenda-completa" class="enlace-duena">Ver horario completo</button></footer>
 <nav class="barra">
   <a href="#reserva">Reservar</a>
   <a href="https://wa.me/584124175346" target="_blank" rel="noopener">WhatsApp</a>

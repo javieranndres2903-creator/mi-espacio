@@ -12,6 +12,7 @@ let OCUPADAS = {};
 const supabaseReady = supabaseUrl.startsWith('https://') && supabaseKey && !supabaseKey.startsWith('REEMPLAZAR') && ownerEmail.includes('@');
 let supabase = null;
 let bloqueos = new Map();
+let verAgendaTrasLogin = false;
 const SERVICIOS = ['Tratamiento facial', 'Extensiones de pestañas', 'Micropigmentación', 'Masajes', 'Manicura'];
 const $ = id => document.getElementById(id);
 const zona = 'America/Caracas';
@@ -144,6 +145,7 @@ function guardarBloqueos(filas) {
   actualizar();
   pintarHorasDuena();
   pintarListaBloqueos();
+  pintarAgendaCompleta();
   mostrarPasos();
   avisarAnticipo();
 }
@@ -229,6 +231,31 @@ function pintarListaBloqueos() {
   }
 }
 
+function pintarAgendaCompleta() {
+  if (!$('agenda-completa')) return;
+  const fecha = $('bloqueo-fecha').value;
+  const fechaTexto = fecha
+    ? fmt(new Date(fecha + 'T12:00:00Z'), {weekday:'long', day:'numeric', month:'long', year:'numeric'})
+    : 'Selecciona una fecha';
+  $('agenda-completa-fecha').textContent = fechaTexto;
+  const desde = fecha === hoy() ? horaAhora() : 0;
+  let html = '';
+
+  for (const especialista of Object.keys(HORARIOS)) {
+    let horas = '';
+    for (const hora of HORARIOS[especialista]) {
+      const reservada = (OCUPADAS[especialista]?.[fecha] || []).includes(hora);
+      const pasada = hora <= desde;
+      const estado = reservada ? 'Cita reservada' : pasada ? 'Hora pasada' : 'Disponible';
+      const clase = reservada ? 'reservada' : pasada ? 'pasada' : 'disponible';
+      horas += `<div class="agenda-hora ${clase}"><strong>${texto12(hora)}</strong><span>${estado}</span></div>`;
+    }
+    html += `<article class="agenda-especialista"><h4>${especialista}</h4>${horas}</article>`;
+  }
+
+  $('agenda-completa').innerHTML = html;
+}
+
 function mostrarSesion(user) {
   const esDuena = user?.email?.toLowerCase() === ownerEmail.toLowerCase();
   $('login-duena').hidden = Boolean(esDuena);
@@ -240,6 +267,11 @@ function mostrarSesion(user) {
   pintarDias('bloqueo-fecha', 'bloqueo-dias', 'bloqueo-abrir', 'bloqueo-cal', 'bloqueo-meses', 'Toca aquí para bloquear hora de cualquier día y mes');
   pintarOpcionesDuena();
   pintarListaBloqueos();
+  pintarAgendaCompleta();
+  if (verAgendaTrasLogin) {
+    verAgendaTrasLogin = false;
+    setTimeout(() => $('agenda-completa-duena')?.scrollIntoView({behavior:'smooth', block:'start'}), 120);
+  }
 }
 
 async function conectar() {
@@ -264,8 +296,18 @@ async function conectar() {
 }
 
 $('abrir-duena').onclick = () => {
+  verAgendaTrasLogin = false;
   $('login-mensaje').textContent = supabaseReady ? '' : 'Falta completar supabase-config.js.';
   $('duena').showModal();
+};
+$('abrir-agenda-completa').onclick = () => {
+  verAgendaTrasLogin = true;
+  $('login-mensaje').textContent = supabaseReady ? '' : 'Falta completar supabase-config.js.';
+  $('duena').showModal();
+  if ($('login-duena').hidden && !$('agenda-duena').hidden) {
+    verAgendaTrasLogin = false;
+    setTimeout(() => $('agenda-completa-duena')?.scrollIntoView({behavior:'smooth', block:'start'}), 120);
+  }
 };
 $('cerrar-duena').onclick = () => $('duena').close();
 $('login-duena').onsubmit = async event => {
@@ -294,6 +336,7 @@ $('bloqueo-dias').onclick = event => {
   pintarDias('bloqueo-fecha', 'bloqueo-dias', 'bloqueo-abrir', 'bloqueo-cal', 'bloqueo-meses', 'Toca aquí para bloquear hora de cualquier día y mes');
   pintarHorasDuena();
   pintarListaBloqueos();
+  pintarAgendaCompleta();
 };
 $('bloqueo-abrir').onclick = () => {
   pintarCalendario('bloqueo-fecha', 'bloqueo-meses');
@@ -310,6 +353,7 @@ $('bloqueo-meses').onclick = event => {
   pintarDias('bloqueo-fecha', 'bloqueo-dias', 'bloqueo-abrir', 'bloqueo-cal', 'bloqueo-meses', 'Toca aquí para bloquear hora de cualquier día y mes');
   pintarHorasDuena();
   pintarListaBloqueos();
+  pintarAgendaCompleta();
 };
 $('bloquear-hora').onclick = async () => {
   const especialista = $('bloqueo-especialista').value;
