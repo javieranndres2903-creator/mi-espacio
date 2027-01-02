@@ -52,7 +52,7 @@ const GUIA_SERVICIO = {
   'Masajes': 'Indica si tienes alguna molestia o zona sensible.',
   'Manicura': 'Elige tu color o trae una referencia de dise\u00f1o.'
 };
-const opcionServicio = s => `<label class="op op-servicio"><input type="radio" name="servicio" value="${s}"><span><b class="servicio-titulo"><i aria-hidden="true">${INFO[s][0]}</i>${s}<em>$${INFO[s][1]}</em></b><small class="precio-nota">Precio referencial · duración por confirmar</small><small>${DESC[s]}</small><small class="servicio-guia">${GUIA_SERVICIO[s]}</small><strong class="servicio-accion">Elegir servicio <b aria-hidden="true">›</b></strong></span></label>`;
+const opcionServicio = s => `<label class="op op-servicio"><input type="radio" name="servicio" value="${s}"><span><b class="servicio-titulo"><i aria-hidden="true">${INFO[s][0]}</i>${s}<em>$${INFO[s][1]}</em></b><small class="precio-nota">Duración por confirmar</small><small>${DESC[s]}</small><small class="servicio-guia">${GUIA_SERVICIO[s]}</small><strong class="servicio-accion">Elegir servicio <b aria-hidden="true">›</b></strong></span></label>`;
 $('servicios').innerHTML = SERVICIOS.map(opcionServicio).join('');
 $('anio-actual').textContent = String(new Date().getFullYear());
 
@@ -657,7 +657,7 @@ function mostrarPasos() {
     else el.removeAttribute('aria-current');
   });
   const instrucciones = [
-    'Elige el servicio que deseas. El precio es referencial; confirma el precio final y la duración por WhatsApp.',
+    'Elige el servicio que deseas. El precio aparece en la opción; consulta por WhatsApp la duración.',
     'Selecciona la especialista con quien prefieres atenderte.',
     'Elige el día de tu cita. Puedes usar las fechas que aparecen o tocar “Ver más fechas” para abrir el calendario.',
     'Selecciona una hora disponible. Las horas ocupadas aparecen en rojo.',

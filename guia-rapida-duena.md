@@ -35,7 +35,7 @@ Usa **Consultar disponibilidad** al pie del sitio para seleccionar un día y ver
 
 ## Actualizar información del negocio
 
-Antes de publicar, confirma con la dueña los precios, duración, datos de Pago Móvil, nombres y especialidades. Los precios actuales se presentan como referenciales; no se deben inventar duraciones, nombres, fotos ni reseñas. Agrega únicamente fotos y testimonios autorizados.
+Antes de publicar, confirma con la dueña los precios, duración, datos de Pago Móvil, nombres y especialidades. No se deben inventar duraciones, nombres, fotos ni reseñas. Agrega únicamente fotos y testimonios autorizados.
 
 ## Dominio propio (opcional)
 
