@@ -332,6 +332,7 @@ dialog::backdrop{background:#000c}
 .mapa > .boton--tiktok:hover{transform:translateY(-4px) scale(1.015);filter:saturate(1.15) brightness(1.12);box-shadow:0 16px 34px #00f2ea4d,0 16px 34px #ff005044,inset 0 1px 0 #fff8}
 .barra .barra-reservar{background:linear-gradient(135deg,#d9b25a,#b99039);border-color:#f4dc9266;color:#171000;box-shadow:0 4px 14px #d9b25a24}
 .barra .barra-whatsapp{background:#25d3660c;border-color:#25d36624;color:#8ed9a2}
+.barra-whatsapp svg .whatsapp-handset{fill:currentColor;stroke:none}
 .barra .barra-mapa{background:#d9b25a0c;border-color:#d9b25a22;color:#e4c985}
 .barra .barra-instagram{background:#c6428610;border-color:#c6428629;color:#e8a4c7}
 .barra a:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 5px 14px #0005}

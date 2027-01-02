@@ -349,7 +349,7 @@ function pintarListaBloqueos() {
       acciones.append(confirmar);
     } else if (reserva?.customer_phone && numeroWhatsAppCliente(reserva.customer_phone)) {
       const recordar = document.createElement('a');
-      const mensaje = `Hola, ${reserva.customer_name}. Te recordamos tu cita confirmada en Mi SPAcio para el ${fechaTexto} a las ${texto12(Number(item.hora))} con ${item.especialista}, servicio: ${reserva.service}. ¡Te esperamos!`;
+      const mensaje = `Hola, ${reserva.customer_name}. Te recordamos tu cita confirmada en Mi SPAcio para el ${fechaTexto} a las ${texto12(Number(item.hora))} con ${item.especialista}, servicio: ${reserva.service}. Si no puedes asistir ese día y a esa hora, avísanos por este medio con anticipación para coordinar otra fecha u horario disponible. ¡Te esperamos!`;
       recordar.href = urlWhatsAppCliente(reserva.customer_phone, mensaje);
       recordar.target = '_blank';
       recordar.rel = 'noopener noreferrer';
