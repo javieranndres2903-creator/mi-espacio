@@ -230,13 +230,19 @@ async function confirmarPago(item) {
     const codigo = reserva
       ? ` Código MS-${String(reserva.booking_code).replace(/-/g, '').slice(0, 8).toUpperCase()}.`
       : '';
-    $('bloqueo-mensaje').textContent = `Cita confirmada; el horario quedó reservado.${codigo} Responde a la clienta por WhatsApp.`;
+    $('bloqueo-mensaje').textContent = `Cita confirmada; el horario quedó reservado.${codigo} Ya puedes enviarle el recordatorio por WhatsApp desde esta cita.`;
   } catch (error) {
     $('bloqueo-mensaje').textContent = 'No se pudo confirmar. Puede que la retención haya vencido; actualiza la agenda.';
   }
 }
 
 const urlWhatsApp = mensaje => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
+const numeroWhatsAppCliente = telefono => {
+  const local = String(telefono || '').replace(/\D/g, '');
+  return /^04\d{9}$/.test(local) ? `58${local.slice(1)}` : '';
+};
+const urlWhatsAppCliente = (telefono, mensaje) =>
+  `https://wa.me/${numeroWhatsAppCliente(telefono)}?text=${encodeURIComponent(mensaje)}`;
 
 async function solicitarRetencion(especialista, fecha, hora, datosReserva) {
   if (!supabase) {
@@ -253,6 +259,7 @@ async function solicitarRetencion(especialista, fecha, hora, datosReserva) {
       p_fecha: fecha,
       p_hora: Number(hora),
       p_nombre: datosReserva.nombre,
+      p_telefono: datosReserva.telefono,
       p_servicio: datosReserva.servicio,
       p_metodo_pago: datosReserva.metodoPago
     }).abortSignal(controller.signal);
@@ -328,7 +335,7 @@ function pintarListaBloqueos() {
     const detalles = document.createElement('p');
     detalles.className = 'detalle-cita';
     detalles.textContent = reserva
-      ? `${reserva.service} · ${reserva.payment_method} · Anticipo $${Number(reserva.deposit).toFixed(2)} · Código MS-${String(reserva.booking_code).replace(/-/g, '').slice(0, 8).toUpperCase()}`
+      ? `${reserva.service} · ${reserva.payment_method} · Anticipo $${Number(reserva.deposit).toFixed(2)} · Celular: ${reserva.customer_phone || 'no registrado'} · Código MS-${String(reserva.booking_code).replace(/-/g, '').slice(0, 8).toUpperCase()}`
       : 'Reserva anterior sin datos del cliente.';
 
     const acciones = document.createElement('div');
@@ -340,6 +347,16 @@ function pintarListaBloqueos() {
       confirmar.className = 'accion-cita accion-confirmar';
       confirmar.onclick = () => void confirmarPago(item);
       acciones.append(confirmar);
+    } else if (reserva?.customer_phone && numeroWhatsAppCliente(reserva.customer_phone)) {
+      const recordar = document.createElement('a');
+      const mensaje = `Hola, ${reserva.customer_name}. Te recordamos tu cita confirmada en Mi SPAcio para el ${fechaTexto} a las ${texto12(Number(item.hora))} con ${item.especialista}, servicio: ${reserva.service}. ¡Te esperamos!`;
+      recordar.href = urlWhatsAppCliente(reserva.customer_phone, mensaje);
+      recordar.target = '_blank';
+      recordar.rel = 'noopener noreferrer';
+      recordar.className = 'accion-cita accion-recordar';
+      recordar.textContent = 'Recordar por WhatsApp';
+      recordar.setAttribute('aria-label', `Recordar por WhatsApp a ${reserva.customer_name}`);
+      acciones.append(recordar);
     }
     const liberar = document.createElement('button');
     liberar.type = 'button';
@@ -613,20 +630,23 @@ $('f').addEventListener('click', e => {
 function mostrarPasos() {
   const s = Boolean(elegido('servicio')), c = s && Boolean(elegido('chica'));
   const h = c && Boolean(elegido('hora'));
-  const pasos = { chica: s, dia: c, hora: c, nombre: h, pago: h && Boolean($('nombre').value.trim()) };
+  const nombre = Boolean($('nombre').value.trim());
+  const telefonoValido = /^04\d{9}$/.test($('telefono').value.replace(/\D/g, ''));
+  const datosCompletos = nombre && telefonoValido;
+  const pasos = { chica: s, dia: c, hora: c, nombre: h, pago: h && datosCompletos };
   document.querySelectorAll('.paso[data-paso]').forEach(el => {
     if (el.dataset.paso === 'servicio') return;
     const visible = pasos[el.dataset.paso] || false;
     el.classList.toggle('paso--visible', visible);
   });
 
-  const nombre = Boolean($('nombre').value.trim()), pago = Boolean(elegido('pago'));
-  const estado = [s, c, c && (fechaManual || h), h, h && nombre, h && nombre && pago, false];
+  const pago = Boolean(elegido('pago'));
+  const estado = [s, c, c && (fechaManual || h), h, h && datosCompletos, h && datosCompletos && pago, false];
   const actual = !s ? 1
     : !c ? 2
     : !fechaManual && !h ? 3
     : !h ? 4
-    : !nombre ? 5
+    : !datosCompletos ? 5
     : !pago ? 6
     : 7;
   document.querySelectorAll('[data-guia-paso]').forEach(el => {
@@ -637,13 +657,13 @@ function mostrarPasos() {
     else el.removeAttribute('aria-current');
   });
   const instrucciones = [
-    'Toca el servicio que deseas. El precio aparece en cada opción.',
-    'Ahora selecciona la especialista que prefieres.',
-    'Revisa la fecha sugerida o elige otra en el calendario; luego selecciona una hora disponible.',
-    'Elige una hora disponible. Las horas ocupadas aparecen en rojo.',
-    'Escribe tu nombre y apellido para preparar la solicitud.',
-    'Selecciona Pago Móvil o Cashea y revisa las indicaciones del anticipo.',
-    'Toca “Reservar por WhatsApp”, envía el mensaje y espera la confirmación del negocio.'
+    'Elige el servicio que deseas. El precio es referencial; confirma el precio final y la duración por WhatsApp.',
+    'Selecciona la especialista con quien prefieres atenderte.',
+    'Elige el día de tu cita. Puedes usar las fechas que aparecen o tocar “Ver más fechas” para abrir el calendario.',
+    'Selecciona una hora disponible. Las horas ocupadas aparecen en rojo.',
+    'Escribe tu nombre y apellido y un celular venezolano válido (por ejemplo, 0412 1234567). Lo usaremos para recordarte la cita confirmada.',
+    'Elige Pago móvil o Cashea. El anticipo es el 50% del servicio; sigue las indicaciones para enviar el comprobante.',
+    'Pulsa “Reservar cita por WhatsApp”, envía el mensaje y adjunta el comprobante. La cita se confirma cuando verifiquen el pago.'
   ];
   $('instruccion-reserva').textContent = `Paso ${actual} de 7: ${instrucciones[actual - 1]}`;
 }
@@ -684,10 +704,16 @@ $('nombre').addEventListener('focus', () => {
 const reservarConDatosPago = async () => {
   actualizar();
   const s = elegido('servicio'), h = elegido('hora'), n = $('nombre').value.trim();
-  const falta = !s ? 'un servicio' : !elegido('chica') ? 'una especialista' : !h ? 'una hora' : !n ? 'tu nombre y apellido' : !elegido('pago') ? 'la forma de pago' : '';
+  const telefono = $('telefono').value.replace(/\D/g, '');
+  const falta = !s ? 'un servicio' : !elegido('chica') ? 'una especialista' : !h ? 'una hora' : !n ? 'tu nombre y apellido' : !telefono ? 'tu número celular' : !elegido('pago') ? 'la forma de pago' : '';
   if (falta) { $('aviso').textContent = `Falta ${falta}.`; return; }
+  if (!/^04\d{9}$/.test(telefono)) {
+    $('aviso').textContent = 'Escribe un celular venezolano válido (por ejemplo, 0412 1234567).';
+    return;
+  }
   const reserva = await solicitarRetencion(elegido('chica'), $('fecha').value, h, {
     nombre: n,
+    telefono,
     servicio: s,
     metodoPago: elegido('pago')
   });

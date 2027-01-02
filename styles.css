@@ -45,13 +45,13 @@ legend,.campo{font-weight:600;margin-bottom:12px}
 .guia-reserva{margin-top:16px;padding:16px;background:linear-gradient(145deg,#211b10,#11100d);border:1px solid var(--linea);border-radius:16px}
 .guia-reserva h3{font-size:1.15rem;color:var(--oro2);margin-bottom:12px}
 .progreso-reserva{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none}
-.progreso-reserva li{display:flex;align-items:center;gap:6px;min-width:0;color:var(--suave);font-size:.76rem}
-.progreso-reserva li>span:first-child{display:grid;place-items:center;flex:0 0 24px;height:24px;border:1px solid #625840;border-radius:50%;font-size:.72rem}
+.progreso-reserva li{display:flex;align-items:center;gap:6px;min-width:0;color:var(--suave);font-size:.76rem;transition:color .2s ease}
+.progreso-reserva li>span:first-child{display:grid;place-items:center;flex:0 0 24px;height:24px;border:1px solid #625840;border-radius:50%;font-size:.72rem;transition:background .2s ease,border-color .2s ease,color .2s ease}
 .progreso-reserva .texto-paso{line-height:1.2}
-.progreso-reserva li.actual{color:var(--texto);font-weight:700}
-.progreso-reserva li.actual span{background:var(--oro);border-color:var(--oro);color:#171000}
+.progreso-reserva li.actual{color:var(--texto);font-weight:600}
+.progreso-reserva li.actual>span:first-child{background:#d9b25a14;border-color:#b8954f;color:#e3c77f}
 .progreso-reserva li.completado{color:var(--verde)}
-.progreso-reserva li.completado span{border-color:var(--verde)}
+.progreso-reserva li.completado>span:first-child{border-color:var(--verde);color:var(--verde)}
 #instruccion-reserva{margin-top:12px;padding-top:10px;border-top:1px solid var(--linea);color:var(--texto);font-size:.9rem}
 .grupo{display:grid;gap:10px}
 .op{position:relative;display:block}
@@ -124,9 +124,9 @@ footer{text-align:center;color:var(--suave);font-size:.8rem;padding-block:24px}
 .enlace-duena{background:linear-gradient(135deg,#211b10,#0f0d0a);border:1px solid var(--linea);border-radius:99px;color:var(--oro2);margin-top:12px;padding:10px 18px;font-size:.8rem;box-shadow:0 5px 14px #0004;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
 .enlace-duena:hover{border-color:var(--oro);transform:translateY(-2px);box-shadow:0 8px 18px #0006}
 .enlace-duena:active{transform:translateY(0)}
-.barra{position:fixed;inset:auto 0 0;z-index:10;display:flex;justify-content:center;background:#000e;border-top:1px solid var(--linea);padding:10px 8px calc(10px + env(safe-area-inset-bottom,0px));backdrop-filter:blur(10px)}
-.barra a{flex:1;max-width:140px;text-align:center;color:var(--texto);text-decoration:none;font-size:.85rem;padding:10px 2px;border-radius:99px}
-.barra a:first-child{background:var(--oro);color:#171000;font-weight:700}
+.barra{position:fixed;inset:auto 0 0;z-index:10;display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,#0c0b09ed,#050504f5);border-top:1px solid #d9b25a2e;padding:9px 10px calc(9px + env(safe-area-inset-bottom,0px));backdrop-filter:blur(16px);box-shadow:0 -8px 24px #0005}
+.barra a{display:flex;flex:1;max-width:118px;min-height:54px;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#cbc4b6;text-decoration:none;font-size:.68rem;font-weight:600;line-height:1;letter-spacing:.01em;padding:6px 4px;border:1px solid #ffffff0a;border-radius:14px;background:#ffffff05}
+.barra a svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 dialog{margin:auto;width:min(420px,calc(100% - 24px));max-height:85dvh;overflow:auto;background:var(--carbon);color:var(--texto);border:1px solid var(--linea);border-radius:20px;padding:18px}
 dialog::backdrop{background:#000c}
 .cabeza{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
@@ -173,6 +173,7 @@ dialog::backdrop{background:#000c}
 .accion-cita:hover{transform:translateY(-1px);filter:brightness(1.12)}
 .accion-cita:active{transform:translateY(0)}
 .accion-confirmar{background:linear-gradient(135deg,#83e0aa,#43bb79);color:#082114;box-shadow:0 3px 10px #43bb7922}
+.accion-recordar{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-color:#25d36644;background:#13251b;color:#9be5b9}
 .accion-liberar{border-color:#8c494466;background:#321a19;color:#ffaca5}
 .citas-vacias{display:grid;justify-items:center;gap:5px;padding:18px 12px;border:1px dashed #3d392d;border-radius:13px;color:var(--suave);text-align:center}
 .citas-vacias>span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#10251b;color:var(--verde)}
@@ -272,8 +273,8 @@ dialog::backdrop{background:#000c}
 .mapa > .boton--tiktok::after { content: "TikTok · @mispaciovzla"; font-size: 1rem; }
 
 /* Logo circular, centrado y con acabado elegante. */
-.logo-marca{display:block;aspect-ratio:1/1;object-fit:cover;object-position:center;border:4px solid #f4dc92;background:#17120a;padding:5px;box-shadow:0 0 0 2px #d9b25a66,0 0 42px #d9b25a55,0 12px 28px #0008;animation:logo-neon 4s ease-in-out infinite}
-@keyframes logo-neon{0%,100%{filter:drop-shadow(0 0 5px #d9b25a66);box-shadow:0 0 0 2px #d9b25a55,0 0 32px #d9b25a44,0 12px 28px #0008}50%{filter:drop-shadow(0 0 12px #f4dc92) drop-shadow(0 0 24px #d9b25acc);box-shadow:0 0 0 2px #f4dc92cc,0 0 78px #d9b25acc,0 0 120px #d9b25a44,0 12px 28px #0008}}
+.logo-marca{display:block;aspect-ratio:1/1;object-fit:cover;object-position:center;border:4px solid #d9b25a;background:#17120a;padding:5px;box-shadow:0 0 0 2px #d9b25a33,0 0 24px #d9b25a2e,0 12px 28px #0008;animation:logo-neon 5s ease-in-out infinite}
+@keyframes logo-neon{0%,100%{filter:drop-shadow(0 0 3px #d9b25a33);box-shadow:0 0 0 2px #d9b25a33,0 0 20px #d9b25a26,0 12px 28px #0008}50%{filter:drop-shadow(0 0 6px #d9b25a66);box-shadow:0 0 0 2px #d9b25a66,0 0 36px #d9b25a66,0 0 52px #d9b25a1f,0 12px 28px #0008}}
 
 /* Interacciones suaves para botones, enlaces y opciones seleccionables. */
 .boton,.abrir,.enlace-duena,.barra a,.op>span{position:relative;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease,filter .2s ease,border-color .2s ease,background .2s ease}
@@ -329,10 +330,9 @@ dialog::backdrop{background:#000c}
 .icono-tiktok{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;flex:0 0 29px;border-radius:8px;background:#050505;color:#fff;font:700 25px/1 Arial,sans-serif;text-shadow:2px 1px 0 #fe2c55,-2px -1px 0 #00f2ea;box-shadow:0 3px 8px #0006}
 .mapa > .boton--tiktok{background:linear-gradient(115deg,#050505 0%,#111 45%,#064d55 100%);border:1px solid #00f2ea;color:#fff;letter-spacing:.02em;text-shadow:1px 1px 0 #fe2c55,-1px -1px 0 #00f2ea;box-shadow:0 10px 24px #00f2ea26,0 10px 24px #ff005026,inset 0 1px 0 #fff5;transition:transform .25s ease,box-shadow .25s ease,filter .25s ease}
 .mapa > .boton--tiktok:hover{transform:translateY(-4px) scale(1.015);filter:saturate(1.15) brightness(1.12);box-shadow:0 16px 34px #00f2ea4d,0 16px 34px #ff005044,inset 0 1px 0 #fff8}
-.barra a:nth-child(2){background:linear-gradient(135deg,#25d366,#128c4a);color:#fff;font-weight:700;box-shadow:0 4px 16px #25d36655}
-.barra a:nth-child(2):hover{background:linear-gradient(135deg,#39e477,#16a85b);box-shadow:0 8px 22px #25d36688}
-.barra a:nth-child(3){background:linear-gradient(135deg,#ef4444,#a91525);color:#fff;font-weight:700;box-shadow:0 4px 16px #ef444455}
-.barra a:nth-child(3):hover{background:linear-gradient(135deg,#ff5b5b,#c51f34);box-shadow:0 8px 22px #ef444488}
-.barra a:nth-child(4){background:linear-gradient(135deg,#4f2a9e,#b52ca5 38%,#ef3d62 68%,#ffb52d);color:#fff;font-weight:700;box-shadow:0 4px 16px #d93f8b55}
-.barra a:nth-child(4):hover{background:linear-gradient(135deg,#6538bd,#cf3bb8 38%,#ff506e 68%,#ffc34b);box-shadow:0 8px 22px #d93f8b88}
+.barra .barra-reservar{background:linear-gradient(135deg,#d9b25a,#b99039);border-color:#f4dc9266;color:#171000;box-shadow:0 4px 14px #d9b25a24}
+.barra .barra-whatsapp{background:#25d3660c;border-color:#25d36624;color:#8ed9a2}
+.barra .barra-mapa{background:#d9b25a0c;border-color:#d9b25a22;color:#e4c985}
+.barra .barra-instagram{background:#c6428610;border-color:#c6428629;color:#e8a4c7}
+.barra a:hover{transform:translateY(-2px);filter:brightness(1.12);box-shadow:0 5px 14px #0005}
 @media(max-width:480px){.mapa > .boton--instagram,.mapa > .boton--tiktok{grid-column:1/-1}}

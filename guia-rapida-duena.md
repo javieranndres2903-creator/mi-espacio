@@ -23,9 +23,9 @@
 ## Atender una solicitud
 
 1. La clienta escoge servicio, especialista, día, hora y forma de pago.
-2. Al tocar **Reservar cita por WhatsApp**, la base de datos retiene la hora por 15 minutos y guarda de forma privada su nombre, servicio, método de pago, anticipo y código de reserva. El sitio abre WhatsApp con esos datos. Si otra persona ya tomó la hora, debe elegir otra.
+2. Al tocar **Reservar cita por WhatsApp**, la base de datos retiene la hora por 15 minutos y guarda de forma privada su nombre, celular, servicio, método de pago, anticipo y código de reserva. El sitio abre WhatsApp con esos datos. Si otra persona ya tomó la hora, debe elegir otra.
 3. La clienta paga y envía el comprobante en el chat de WhatsApp antes de que venza el apartado. La solicitud sigue pendiente: una captura no confirma que el dinero llegó.
-4. La dueña revisa el código en WhatsApp, comprueba el pago directamente en la cuenta y, en el panel, pulsa **Confirmar cita** en la reserva correspondiente. La hora queda bloqueada hasta que la libere. Luego responde a la clienta por WhatsApp.
+4. La dueña revisa el código en WhatsApp, comprueba el pago directamente en la cuenta y, en el panel, pulsa **Confirmar cita** en la reserva correspondiente. La hora queda bloqueada hasta que la libere. En las citas confirmadas con celular registrado, puede pulsar **Recordar por WhatsApp** para abrir un mensaje listo al celular de la clienta; debe revisar y enviarlo desde WhatsApp. Las reservas antiguas sin número no tienen ese botón.
 5. Las especialistas consultan la agenda pública para ver «Disponible», «Reserva esperando confirmación» o «Reserva confirmada»; esa vista no muestra nombres ni datos de pago. Solo la dueña confirma la cita desde el panel.
 6. El panel de la dueña sirve únicamente para confirmar o liberar citas; las solicitudes pendientes aparecen primero. Si la clienta cancela, pulsa **Liberar cita**. Si nadie confirma el pago dentro de los 15 minutos, la retención vence automáticamente. Las citas de fechas pasadas se liberan automáticamente; el cron puede tardar hasta un minuto en limpiar los registros.
 

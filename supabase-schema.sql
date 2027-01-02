@@ -33,6 +33,7 @@ create table if not exists private.booking_details (
   hora smallint not null,
   booking_code uuid not null unique default pg_catalog.gen_random_uuid(),
   customer_name text not null,
+  customer_phone text,
   service text not null,
   payment_method text not null,
   deposit numeric(10, 2) not null,
@@ -41,6 +42,13 @@ create table if not exists private.booking_details (
   foreign key (especialista, fecha, hora)
     references public.blocked_slots (especialista, fecha, hora) on delete cascade
 );
+alter table private.booking_details
+  add column if not exists customer_phone text;
+alter table private.booking_details
+  drop constraint if exists booking_details_customer_phone_check;
+alter table private.booking_details
+  add constraint booking_details_customer_phone_check
+  check (customer_phone is null or customer_phone ~ '^04[0-9]{9}$');
 revoke all on private.booking_details from public, anon, authenticated;
 
 create or replace function private.is_owner()
@@ -74,12 +82,14 @@ using (private.is_owner());
 
 drop function if exists public.reservar_horario(text, date, smallint);
 drop function if exists public.reservar_horario(text, date, smallint, text, text, text);
+drop function if exists public.reservar_horario(text, date, smallint, text, text, text, text);
 
 create function public.reservar_horario(
   p_especialista text,
   p_fecha date,
   p_hora smallint,
   p_nombre text,
+  p_telefono text,
   p_servicio text,
   p_metodo_pago text
 )
@@ -98,6 +108,8 @@ begin
     or p_hora not between 9 and 18
     or p_nombre is null
     or pg_catalog.length(pg_catalog.btrim(p_nombre)) not between 2 and 120
+    or p_telefono is null
+    or pg_catalog.btrim(p_telefono) !~ '^04[0-9]{9}$'
     or p_metodo_pago not in ('Pago móvil', 'Cashea') then
     raise exception using errcode = '22023', message = 'invalid_slot';
   end if;
@@ -136,13 +148,14 @@ begin
   end if;
 
   insert into private.booking_details (
-    especialista, fecha, hora, booking_code, customer_name, service, payment_method, deposit
+    especialista, fecha, hora, booking_code, customer_name, customer_phone, service, payment_method, deposit
   ) values (
-    p_especialista, p_fecha, p_hora, v_codigo, pg_catalog.btrim(p_nombre), p_servicio, p_metodo_pago, v_anticipo
+    p_especialista, p_fecha, p_hora, v_codigo, pg_catalog.btrim(p_nombre), pg_catalog.btrim(p_telefono), p_servicio, p_metodo_pago, v_anticipo
   )
   on conflict (especialista, fecha, hora) do update
     set booking_code = excluded.booking_code,
         customer_name = excluded.customer_name,
+        customer_phone = excluded.customer_phone,
         service = excluded.service,
         payment_method = excluded.payment_method,
         deposit = excluded.deposit,
@@ -155,13 +168,15 @@ begin
   );
 end;
 $$;
-revoke all on function public.reservar_horario(text, date, smallint, text, text, text) from public;
-grant execute on function public.reservar_horario(text, date, smallint, text, text, text) to anon, authenticated;
+revoke all on function public.reservar_horario(text, date, smallint, text, text, text, text) from public;
+grant execute on function public.reservar_horario(text, date, smallint, text, text, text, text) to anon, authenticated;
 
+drop function if exists public.listar_reservas_duena(date);
 create or replace function public.listar_reservas_duena(p_fecha date)
 returns table (
   booking_code uuid,
   customer_name text,
+  customer_phone text,
   service text,
   payment_method text,
   deposit numeric,
@@ -180,7 +195,7 @@ begin
   end if;
 
   return query
-  select d.booking_code, d.customer_name, d.service, d.payment_method, d.deposit,
+  select d.booking_code, d.customer_name, d.customer_phone, d.service, d.payment_method, d.deposit,
          s.especialista, s.fecha, s.hora, s.hold_expires_at
   from private.booking_details d
   join public.blocked_slots s using (especialista, fecha, hora)
