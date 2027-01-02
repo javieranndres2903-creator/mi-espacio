@@ -8,6 +8,17 @@
 <link rel="apple-touch-icon" href="logo-mispacio.png">
 <meta name="description" content="Mi SPAcio en Yagua, Carabobo: faciales, pestañas, micropigmentación, masajes y manicura. Reserva tu cita por WhatsApp.">
 <meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_VE">
+<meta property="og:site_name" content="Mi SPAcio">
+<meta property="og:title" content="Mi SPAcio · Bienestar y estética en Yagua">
+<meta property="og:description" content="Faciales, pestañas, micropigmentación, masajes y manicura en Yagua, Carabobo. Consulta disponibilidad y reserva por WhatsApp.">
+<meta property="og:image" content="https://raw.githubusercontent.com/javieranndres2903-creator/mi-espacio/main/logo-mispacio.png">
+<meta property="og:image:alt" content="Logo de Mi SPAcio">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Mi SPAcio · Bienestar y estética en Yagua">
+<meta name="twitter:description" content="Consulta disponibilidad y reserva tu cita por WhatsApp.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/javieranndres2903-creator/mi-espacio/main/logo-mispacio.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
@@ -25,17 +36,17 @@
 
 <section id="reserva">
   <h2>Agenda tu cita</h2>
-  <p class="nota">Sigue estos pasos para solicitar tu cita. Te acompañamos durante el proceso.</p>
+  <p class="nota">Sigue estos pasos para solicitar tu cita. Los precios son referenciales; confirma duración y precio final por WhatsApp.</p>
   <aside class="guia-reserva" aria-label="Pasos para reservar">
     <h3>¿Primera vez? Así reservas</h3>
     <ol class="progreso-reserva">
-      <li data-guia-paso="1"><span>1</span>Servicio</li>
-      <li data-guia-paso="2"><span>2</span>Especialista</li>
-      <li data-guia-paso="3"><span>3</span>Día</li>
-      <li data-guia-paso="4"><span>4</span>Hora</li>
-      <li data-guia-paso="5"><span>5</span>Tu nombre</li>
-      <li data-guia-paso="6"><span>6</span>Pago</li>
-      <li data-guia-paso="7"><span>7</span>WhatsApp</li>
+      <li data-guia-paso="1"><span aria-hidden="true">1</span><span class="texto-paso">1. Servicio</span></li>
+      <li data-guia-paso="2"><span aria-hidden="true">2</span><span class="texto-paso">2. Especialista</span></li>
+      <li data-guia-paso="3"><span aria-hidden="true">3</span><span class="texto-paso">3. Día</span></li>
+      <li data-guia-paso="4"><span aria-hidden="true">4</span><span class="texto-paso">4. Hora</span></li>
+      <li data-guia-paso="5"><span aria-hidden="true">5</span><span class="texto-paso">5. Tu nombre</span></li>
+      <li data-guia-paso="6"><span aria-hidden="true">6</span><span class="texto-paso">6. Pago</span></li>
+      <li data-guia-paso="7"><span aria-hidden="true">7</span><span class="texto-paso">7. WhatsApp</span></li>
     </ol>
     <p id="instruccion-reserva" aria-live="polite"></p>
   </aside>
@@ -54,15 +65,13 @@
       <div id="meses"></div>
     </dialog>
     <fieldset class="paso" data-paso="hora"><legend>4. Elige la hora</legend><p class="nota">En verde las disponibles, en rojo las ocupadas.</p><div class="grupo horas" id="horas"></div></fieldset>
-    <label class="campo paso" data-paso="nombre">5. Escribe tu nombre <input id="nombre" autocomplete="name" placeholder="Nombre y apellido"></label>
+    <label class="campo paso" data-paso="nombre">5. Escribe tu nombre y apellido <input id="nombre" autocomplete="name" placeholder="Nombre y apellido"></label>
     <fieldset class="paso" data-paso="pago"><legend>6. Elige la forma de pago</legend><div class="grupo" id="pago">
-      <label class="op op-pago"><input type="radio" name="pago" value="Pago móvil"><span class="movil"><strong class="pago-movil-logo"><b>Pago</b><b>Móvil</b></strong><i class="banco-icono" aria-hidden="true"><b>cc</b><span>▦</span><em>●</em></i><small>50% de anticipo para reservar tu cita</small><strong class="pago-accion">Elegir Pago móvil <b aria-hidden="true">›</b></strong></span></label>
-      <label class="op op-pago"><input type="radio" name="pago" value="Cashea"><span class="cashea"><strong class="cashea-logo"><img src="cashea.png" alt="Cashea"></strong><small>Inicial y cuotas</small><strong class="pago-accion">Elegir Cashea <b aria-hidden="true">›</b></strong></span></label>
+      <label class="op op-pago"><input type="radio" name="pago" value="Pago móvil"><span class="movil"><strong class="pago-movil-logo"><b>Pago</b><b>Móvil</b></strong><i class="banco-icono" aria-hidden="true"><b>cc</b><span>▦</span><em>●</em></i><strong class="pago-accion">Elegir Pago móvil <b aria-hidden="true">›</b></strong></span></label>
+      <label class="op op-pago"><input type="radio" name="pago" value="Cashea"><span class="cashea"><strong class="cashea-logo"><img src="cashea.png" alt="Cashea"></strong><strong class="pago-accion">Elegir Cashea <b aria-hidden="true">›</b></strong></span></label>
     </div></fieldset>
-    <p class="resumen" id="resumen" aria-live="polite"></p>
     <p class="alerta" id="anticipo" aria-live="polite"></p>
-    <p class="nota confirmacion-reserva">Al tocar el botón se abrirá WhatsApp con un mensaje listo. Envíalo y espera la confirmación del negocio: la cita no queda reservada hasta que confirmen el pago.</p>
-    <button type="button" class="boton" id="enviar">Reservar por WhatsApp</button>
+    <button type="button" class="boton" id="enviar">Reservar cita por WhatsApp</button>
     <button type="button" class="boton boton-secundario" id="posponer">Posponer mi reservación</button>
     <p id="aviso" role="alert"></p>
   </form>
@@ -78,45 +87,39 @@
 </section>
 </main>
 <dialog id="duena" class="dialogo-duena" aria-labelledby="duena-titulo">
-  <div class="cabeza"><strong id="duena-titulo">Panel de la dueña</strong><button type="button" id="cerrar-duena" aria-label="Cerrar">✕</button></div>
+  <div class="cabeza"><strong id="duena-titulo">Confirmación de citas</strong><button type="button" id="cerrar-duena" aria-label="Cerrar">✕</button></div>
   <form id="login-duena" class="panel-duena">
-    <p class="nota">Inicia sesión para bloquear una hora cuando el pago esté confirmado.</p>
+    <p class="nota">Inicia sesión para confirmar citas después de verificar el pago o liberar una cita.</p>
     <label class="campo">Correo<input id="duena-email" type="email" autocomplete="username" required></label>
     <label class="campo">Contraseña<input id="duena-password" type="password" autocomplete="current-password" required></label>
     <button class="boton" type="submit">Entrar</button>
     <p class="mensaje-duena" id="login-mensaje" role="status"></p>
   </form>
   <section id="agenda-duena" class="panel-duena" hidden>
-    <p class="nota" id="sesion-duena"></p>
-    <fieldset><legend>Día</legend><div class="dias" id="bloqueo-dias"></div></fieldset>
-    <button type="button" class="abrir" id="bloqueo-abrir"></button>
-    <input type="hidden" id="bloqueo-fecha">
-    <label class="campo">Especialista<select id="bloqueo-especialista"></select></label>
-    <fieldset><legend>Hora</legend><div class="grupo horas" id="bloqueo-horas"></div></fieldset>
-    <button class="boton" type="button" id="bloquear-hora">Bloquear hora pagada</button>
+    <p id="sesion-duena" class="duena-bienvenida"></p>
     <p class="mensaje-duena" id="bloqueo-mensaje" role="status"></p>
-    <h3>Horas bloqueadas para esta fecha</h3>
-    <div id="lista-bloqueos" class="lista-bloqueos"></div>
-    <section id="agenda-completa-duena" class="agenda-completa-duena">
-      <h3>Horario completo de las especialistas</h3>
-      <p class="nota" id="agenda-completa-fecha"></p>
-      <div class="leyenda-agenda">
-        <span><i class="leyenda-reservada"></i>Cita reservada</span>
-        <span><i class="leyenda-disponible"></i>Disponible</span>
+    <div class="aviso-confirmacion">
+      <p>Verifica el pago antes de confirmar. El apartado vence en 15 min.</p>
+    </div>
+    <div class="resumen-citas" aria-label="Resumen de citas">
+      <div class="contador-citas contador-pendientes">
+        <span class="contador-icono" aria-hidden="true">◷</span>
+        <div><strong id="conteo-pendientes">0</strong><small>Pendientes</small></div>
       </div>
-      <div id="agenda-completa" class="agenda-completa"></div>
-    </section>
+      <div class="contador-citas contador-confirmadas">
+        <span class="contador-icono" aria-hidden="true">✓</span>
+        <div><strong id="conteo-confirmadas">0</strong><small>Confirmadas</small></div>
+      </div>
+    </div>
+    <div class="citas-encabezado"><h3>Citas</h3></div>
+    <div id="lista-bloqueos" class="lista-bloqueos"></div>
     <button class="boton boton-secundario" type="button" id="salir-duena">Cerrar sesión</button>
   </section>
 </dialog>
-<dialog id="bloqueo-cal" aria-label="Calendario para bloquear una hora">
-  <div class="cabeza"><strong>Elige el día</strong><button type="button" id="bloqueo-cerrar-cal" aria-label="Cerrar">✕</button></div>
-  <div id="bloqueo-meses"></div>
-</dialog>
 <dialog id="agenda-publica" class="agenda-publica-dialog" aria-labelledby="agenda-publica-titulo">
-  <div class="cabeza"><strong id="agenda-publica-titulo">Disponibilidad de las especialistas</strong><button type="button" id="cerrar-agenda-publica" aria-label="Cerrar">✕</button></div>
-  <p class="nota">Elige un día para consultar el horario de las tres especialistas. No se muestran datos personales.</p>
-  <p id="agenda-publica-estado" class="agenda-publica-estado" role="status">Conectando con la agenda…</p>
+  <div class="cabeza"><strong id="agenda-publica-titulo">Citas disponibles y reservadas</strong><button type="button" id="cerrar-agenda-publica" aria-label="Cerrar">✕</button></div>
+  <p class="nota">Elige un día para consultar las citas de las tres especialistas. La dueña confirma la reserva después de verificar el pago. No se muestran datos personales.</p>
+  <div class="estado-agenda-publica"><p id="agenda-publica-estado" class="agenda-publica-estado" role="status">Conectando con la agenda…</p><button type="button" id="reintentar-agenda" class="boton boton-secundario" hidden>Reintentar</button></div>
   <div class="agenda-publica-layout">
     <section class="calendario-publico">
       <div class="navegacion-mes">
@@ -128,9 +131,10 @@
     </section>
     <section class="horario-publico">
       <h3 id="agenda-dia-titulo">Selecciona un día</h3>
-      <p class="nota">Los horarios se actualizan cuando el negocio registra o libera una cita.</p>
+      <p class="nota">El horario se actualiza al recibir una solicitud, confirmar o liberar una cita.</p>
       <div class="leyenda-agenda">
-        <span><i class="leyenda-reservada"></i>Cita reservada</span>
+        <span><i class="leyenda-reservada"></i>Reserva confirmada</span>
+        <span><i class="leyenda-pendiente"></i>Esperando confirmación</span>
         <span><i class="leyenda-disponible"></i>Disponible</span>
         <span><i class="leyenda-pasada"></i>Hora pasada</span>
       </div>
@@ -139,7 +143,7 @@
   </div>
   <button type="button" id="actualizar-agenda-publica" class="boton boton-secundario">Actualizar disponibilidad</button>
 </dialog>
-<footer>© 2026 Mi SPAcio · Yagua, Carabobo<br><button type="button" id="abrir-duena" class="enlace-duena">Inicio de sesión como dueña</button><br><button type="button" id="abrir-agenda-completa" class="enlace-duena">Consultar disponibilidad</button></footer>
+<footer>© <span id="anio-actual">2027</span> Mi SPAcio · Yagua, Carabobo<br><button type="button" id="abrir-duena" class="enlace-duena">Confirmación de citas</button><br><button type="button" id="abrir-agenda-completa" class="enlace-duena">Consultar citas disponibles y reservadas</button></footer>
 <nav class="barra">
   <a href="#reserva">Reservar</a>
   <a href="https://wa.me/584124175346" target="_blank" rel="noopener">WhatsApp</a>

@@ -11,7 +11,11 @@ const HORARIOS = {
 let OCUPADAS = {};
 const supabaseReady = supabaseUrl.startsWith('https://') && supabaseKey && !supabaseKey.startsWith('REEMPLAZAR') && ownerEmail.includes('@');
 let supabase = null;
+let conexionEnCurso = null;
+let canalAgenda = null;
 let bloqueos = new Map();
+let reservasDuena = new Map();
+let duenaAutenticada = false;
 let mesAgendaPublica = '';
 let fechaAgendaPublica = '';
 const SERVICIOS = ['Tratamiento facial', 'Extensiones de pestañas', 'Micropigmentación', 'Masajes', 'Manicura'];
@@ -48,8 +52,9 @@ const GUIA_SERVICIO = {
   'Masajes': 'Indica si tienes alguna molestia o zona sensible.',
   'Manicura': 'Elige tu color o trae una referencia de dise\u00f1o.'
 };
-const opcionServicio = s => `<label class="op op-servicio"><input type="radio" name="servicio" value="${s}"><span><b class="servicio-titulo"><i aria-hidden="true">${INFO[s][0]}</i>${s}<em>$${INFO[s][1]}</em></b><small>${DESC[s]}</small><small class="servicio-guia">${GUIA_SERVICIO[s]}</small><strong class="servicio-accion">Elegir servicio <b aria-hidden="true">›</b></strong></span></label>`;
+const opcionServicio = s => `<label class="op op-servicio"><input type="radio" name="servicio" value="${s}"><span><b class="servicio-titulo"><i aria-hidden="true">${INFO[s][0]}</i>${s}<em>$${INFO[s][1]}</em></b><small class="precio-nota">Precio referencial · duración por confirmar</small><small>${DESC[s]}</small><small class="servicio-guia">${GUIA_SERVICIO[s]}</small><strong class="servicio-accion">Elegir servicio <b aria-hidden="true">›</b></strong></span></label>`;
 $('servicios').innerHTML = SERVICIOS.map(opcionServicio).join('');
+$('anio-actual').textContent = String(new Date().getFullYear());
 
 function pintarDias(fechaId = 'fecha', diasId = 'dias', abrirId = 'abrir', calId = 'cal', mesesId = 'meses', textoAbrir = 'Ver más fechas') {
   const fecha = $(fechaId), dias = $(diasId), abrir = $(abrirId);
@@ -123,7 +128,10 @@ function actualizar() {
   let html = '';
   for (const h of HORARIOS[chica] || []) {
     const ocupada = ocupadas.includes(h);
-    const boton = opcion('hora', h, texto12(h), ocupada || h <= desde ? 'disabled' : String(h) === antes ? 'checked' : '');
+    const atributos = [];
+    if (ocupada || h <= desde) atributos.push('disabled');
+    if (String(h) === antes) atributos.push('checked');
+    const boton = opcion('hora', h, texto12(h), atributos.join(' '));
     html += ocupada ? boton.replace('class="op"', 'class="op ocupada"') : boton;
   }
   $('horas').innerHTML = html || '<p class="nota" style="grid-column:1/-1">Elige primero una especialista para ver sus horas.</p>';
@@ -135,7 +143,8 @@ function idBloqueo(especialista, fecha, hora) {
 }
 
 function guardarBloqueos(filas) {
-  bloqueos = new Map(filas.map(item => [idBloqueo(item.especialista, item.fecha, item.hora), item]));
+  const activas = filas.filter(item => !item.hold_expires_at || new Date(item.hold_expires_at).getTime() > Date.now());
+  bloqueos = new Map(activas.map(item => [idBloqueo(item.especialista, item.fecha, item.hora), item]));
   const ocupadas = {};
   for (const item of bloqueos.values()) {
     ocupadas[item.especialista] ??= {};
@@ -145,9 +154,7 @@ function guardarBloqueos(filas) {
   OCUPADAS = ocupadas;
   clave = '';
   actualizar();
-  pintarHorasDuena();
   pintarListaBloqueos();
-  pintarAgendaCompleta();
   pintarHorarioPublico();
   mostrarPasos();
   avisarAnticipo();
@@ -155,74 +162,191 @@ function guardarBloqueos(filas) {
 
 async function cargarBloqueos() {
   if (!supabase) {
-    if ($('agenda-publica').open) $('agenda-publica-estado').textContent = 'La agenda todavía se está conectando. Intenta actualizar en unos segundos.';
     return;
   }
   $('agenda-publica-estado').textContent = 'Actualizando disponibilidad…';
-  const { data, error } = await supabase.from('blocked_slots').select('especialista, fecha, hora, created_at');
-  if (error) {
-    $('login-mensaje').textContent = 'No se pudo sincronizar la agenda. Revisa la tabla y las políticas de Supabase.';
-    $('agenda-publica-estado').textContent = 'No se pudo actualizar la disponibilidad. Inténtalo de nuevo más tarde.';
-    return;
+  $('reintentar-agenda').hidden = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const { data, error } = await supabase.from('blocked_slots')
+      .select('especialista, fecha, hora, created_at, hold_expires_at')
+      .abortSignal(controller.signal);
+    if (error) throw error;
+    guardarBloqueos(data || []);
+    if (duenaAutenticada) await cargarReservasDuena();
+    const actualizacion = new Intl.DateTimeFormat('es-VE', {timeZone: zona, hour:'2-digit', minute:'2-digit'}).format(new Date());
+    $('agenda-publica-estado').textContent = `Disponibilidad actualizada a las ${actualizacion}`;
+  } catch (error) {
+    $('agenda-publica-estado').textContent = controller.signal.aborted
+      ? 'La conexión tardó demasiado. Comprueba internet e inténtalo otra vez.'
+      : error.message?.includes('hold_expires_at')
+        ? 'Falta actualizar la estructura de la agenda en Supabase antes de consultar disponibilidad.'
+      : 'No se pudo actualizar la disponibilidad. Inténtalo de nuevo más tarde.';
+    $('reintentar-agenda').hidden = false;
+    if ($('duena').open) $('login-mensaje').textContent = 'No se pudo sincronizar la agenda. Revisa la conexión y las políticas de Supabase.';
+  } finally {
+    clearTimeout(timeout);
   }
-  guardarBloqueos(data || []);
-  const actualizacion = new Intl.DateTimeFormat('es-VE', {timeZone: zona, hour:'2-digit', minute:'2-digit'}).format(new Date());
-  $('agenda-publica-estado').textContent = `Disponibilidad actualizada a las ${actualizacion}.`;
 }
 
-function pintarOpcionesDuena() {
-  const select = $('bloqueo-especialista');
-  const antes = select.value;
-  select.innerHTML = '<option value="" selected disabled>Selecciona una especialista</option>' +
-    Object.keys(HORARIOS).map(nombre => `<option value="${nombre}">${nombre}</option>`).join('');
-  select.value = antes;
-  pintarHorasDuena();
+async function cargarReservasDuena() {
+  if (!supabase || !duenaAutenticada) return;
+  try {
+    const { data, error } = await supabase.rpc('listar_reservas_duena', {
+      p_fecha: null
+    });
+    if (error) throw error;
+    reservasDuena = new Map((data || []).map(item => [
+      idBloqueo(item.especialista, item.fecha, item.hora),
+      item
+    ]));
+    pintarListaBloqueos();
+  } catch (error) {
+    $('bloqueo-mensaje').textContent = 'No se pudieron cargar los datos de las reservas. Revisa que el esquema actualizado esté aplicado en Supabase.';
+  }
 }
 
-function pintarHorasDuena() {
-  const especialista = $('bloqueo-especialista').value;
-  const bloqueHoras = $('bloqueo-horas').closest('fieldset');
-  bloqueHoras.hidden = !especialista;
-  if (!especialista) {
-    $('bloqueo-horas').innerHTML = '';
+function mostrarErrorAgenda(texto) {
+  $('agenda-publica-estado').textContent = texto;
+  $('reintentar-agenda').hidden = false;
+}
+
+function horaExpira(texto) {
+  return new Intl.DateTimeFormat('es-VE', {timeZone: zona, hour:'2-digit', minute:'2-digit'}).format(new Date(texto));
+}
+
+async function confirmarPago(item) {
+  $('bloqueo-mensaje').textContent = 'Confirmando pago…';
+  try {
+    const { error } = await supabase.rpc('confirmar_reserva', {
+      p_especialista: item.especialista,
+      p_fecha: item.fecha,
+      p_hora: item.hora
+    });
+    if (error) throw error;
+    await cargarBloqueos();
+    const reserva = reservasDuena.get(idBloqueo(item.especialista, item.fecha, item.hora));
+    const codigo = reserva
+      ? ` Código MS-${String(reserva.booking_code).replace(/-/g, '').slice(0, 8).toUpperCase()}.`
+      : '';
+    $('bloqueo-mensaje').textContent = `Cita confirmada; el horario quedó reservado.${codigo} Responde a la clienta por WhatsApp.`;
+  } catch (error) {
+    $('bloqueo-mensaje').textContent = 'No se pudo confirmar. Puede que la retención haya vencido; actualiza la agenda.';
+  }
+}
+
+const urlWhatsApp = mensaje => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
+
+async function solicitarRetencion(especialista, fecha, hora, datosReserva) {
+  if (!supabase) {
+    $('aviso').textContent = 'No se pudo conectar con la agenda. Inténtalo otra vez antes de continuar.';
     return;
   }
-  const fecha = $('bloqueo-fecha').value;
-  const ocupadas = OCUPADAS[especialista]?.[fecha] || [];
-  const desde = fecha === hoy() ? horaAhora() : 0;
-  let html = '';
-  for (const hora of HORARIOS[especialista] || []) {
-    const ocupada = ocupadas.includes(hora);
-    const extra = ocupada || hora <= desde ? 'disabled' : '';
-    const item = opcion('bloqueo-hora', hora, texto12(hora), extra);
-    html += ocupada ? item.replace('class="op"', 'class="op ocupada"') : item;
+  $('aviso').textContent = 'Asegurando el horario…';
+  $('enviar').disabled = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const { data, error } = await supabase.rpc('reservar_horario', {
+      p_especialista: especialista,
+      p_fecha: fecha,
+      p_hora: Number(hora),
+      p_nombre: datosReserva.nombre,
+      p_servicio: datosReserva.servicio,
+      p_metodo_pago: datosReserva.metodoPago
+    }).abortSignal(controller.signal);
+    if (error) throw error;
+    if (!data?.booking_code || !data?.hold_expires_at || !data?.deposit) {
+      throw new Error('La base de datos no devolvió los datos de la reserva.');
+    }
+    $('aviso').textContent = 'Horario retenido por 15 minutos. Abriendo WhatsApp…';
+    return data;
+  } catch (error) {
+    if (controller.signal.aborted) {
+      $('aviso').textContent = 'La solicitud tardó demasiado. Actualiza la disponibilidad antes de volver a intentarlo.';
+      void cargarBloqueos();
+    } else if (error.code === '23505' || error.message?.includes('slot_unavailable')) {
+      $('aviso').textContent = 'Alguien acaba de tomar ese horario. Actualiza la disponibilidad y elige otro.';
+      await cargarBloqueos();
+    } else {
+      $('aviso').textContent = 'No se pudo asegurar el horario. La agenda puede necesitar la actualización de Supabase; intenta de nuevo o contacta al negocio.';
+    }
+    return false;
+  } finally {
+    clearTimeout(timeout);
+    $('enviar').disabled = false;
   }
-  $('bloqueo-horas').innerHTML = html || '<p class="nota">No hay horas para esta especialista.</p>';
 }
 
 function pintarListaBloqueos() {
   if (!$('lista-bloqueos')) return;
-  const fecha = $('bloqueo-fecha').value;
-  const especialista = $('bloqueo-especialista').value;
   const lista = [...bloqueos.values()]
-    .filter(item => item.fecha === fecha && item.especialista === especialista)
-    .sort((a, b) => Number(a.hora) - Number(b.hora));
+    .sort((a, b) => Number(!a.hold_expires_at) - Number(!b.hold_expires_at)
+      || a.fecha.localeCompare(b.fecha)
+      || a.especialista.localeCompare(b.especialista)
+      || Number(a.hora) - Number(b.hora));
   const contenedor = $('lista-bloqueos');
   contenedor.replaceChildren();
+  const pendientes = lista.filter(item => item.hold_expires_at).length;
+  $('conteo-pendientes').textContent = String(pendientes);
+  $('conteo-confirmadas').textContent = String(lista.length - pendientes);
   if (!lista.length) {
-    contenedor.textContent = 'No hay horas bloqueadas para esta especialista y fecha.';
+    const vacio = document.createElement('div');
+    vacio.className = 'citas-vacias';
+    const icono = document.createElement('span');
+    icono.textContent = '✓';
+    icono.setAttribute('aria-hidden', 'true');
+    const texto = document.createElement('p');
+    texto.textContent = 'Todo al día. Cuando llegue una solicitud aparecerá aquí.';
+    vacio.append(icono, texto);
+    contenedor.append(vacio);
     return;
   }
   for (const item of lista) {
-    const fila = document.createElement('div');
-    fila.className = 'bloqueo-item';
-    const texto = document.createElement('span');
-    texto.textContent = `${item.especialista} · ${texto12(Number(item.hora))}`;
+    const fila = document.createElement('article');
+    const reserva = reservasDuena.get(idBloqueo(item.especialista, item.fecha, item.hora));
+    const pendiente = Boolean(item.hold_expires_at);
+    fila.className = `bloqueo-item ${pendiente ? 'bloqueo-pendiente' : 'bloqueo-confirmado'}`;
+    const fechaTexto = fmt(new Date(item.fecha + 'T12:00:00Z'), {
+      weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+    });
+    const encabezado = document.createElement('div');
+    encabezado.className = 'bloqueo-encabezado';
+    const identidad = document.createElement('div');
+    identidad.className = 'bloqueo-identidad';
+    const nombre = document.createElement('strong');
+    nombre.textContent = reserva?.customer_name || 'Reserva sin datos de cliente';
+    const fechaHora = document.createElement('span');
+    fechaHora.textContent = `${fechaTexto} · ${texto12(Number(item.hora))} · ${item.especialista}`;
+    identidad.append(nombre, fechaHora);
+    const estado = document.createElement('span');
+    estado.className = `estado-cita ${pendiente ? 'estado-cita-pendiente' : 'estado-cita-confirmada'}`;
+    estado.textContent = pendiente ? `Pendiente · vence ${horaExpira(item.hold_expires_at)}` : 'Confirmada';
+    encabezado.append(identidad, estado);
+
+    const detalles = document.createElement('p');
+    detalles.className = 'detalle-cita';
+    detalles.textContent = reserva
+      ? `${reserva.service} · ${reserva.payment_method} · Anticipo $${Number(reserva.deposit).toFixed(2)} · Código MS-${String(reserva.booking_code).replace(/-/g, '').slice(0, 8).toUpperCase()}`
+      : 'Reserva anterior sin datos del cliente.';
+
+    const acciones = document.createElement('div');
+    acciones.className = 'acciones-bloqueo';
+    if (pendiente) {
+      const confirmar = document.createElement('button');
+      confirmar.type = 'button';
+      confirmar.textContent = 'Confirmar cita';
+      confirmar.className = 'accion-cita accion-confirmar';
+      confirmar.onclick = () => void confirmarPago(item);
+      acciones.append(confirmar);
+    }
     const liberar = document.createElement('button');
     liberar.type = 'button';
-    liberar.textContent = 'Liberar';
+    liberar.textContent = 'Liberar cita';
+    liberar.className = 'accion-cita accion-liberar';
     liberar.onclick = async () => {
-      $('bloqueo-mensaje').textContent = 'Liberando hora…';
+      $('bloqueo-mensaje').textContent = 'Liberando cita…';
       try {
         const { error } = await supabase.from('blocked_slots')
           .delete()
@@ -231,39 +355,15 @@ function pintarListaBloqueos() {
           .eq('hora', item.hora);
         if (error) throw error;
         await cargarBloqueos();
-        $('bloqueo-mensaje').textContent = 'Hora liberada; la agenda se actualizará en todos los dispositivos.';
+        $('bloqueo-mensaje').textContent = 'Cita liberada; la agenda se actualizó.';
       } catch (error) {
         $('bloqueo-mensaje').textContent = 'No se pudo liberar la hora. Revisa la conexión y las políticas de Supabase.';
       }
     };
-    fila.append(texto, liberar);
+    acciones.append(liberar);
+    fila.append(encabezado, detalles, acciones);
     contenedor.append(fila);
   }
-}
-
-function pintarAgendaCompleta() {
-  if (!$('agenda-completa')) return;
-  const fecha = $('bloqueo-fecha').value;
-  const fechaTexto = fecha
-    ? fmt(new Date(fecha + 'T12:00:00Z'), {weekday:'long', day:'numeric', month:'long', year:'numeric'})
-    : 'Selecciona una fecha';
-  $('agenda-completa-fecha').textContent = fechaTexto;
-  const desde = fecha === hoy() ? horaAhora() : 0;
-  let html = '';
-
-  for (const especialista of Object.keys(HORARIOS)) {
-    let horas = '';
-    for (const hora of HORARIOS[especialista]) {
-      const reservada = (OCUPADAS[especialista]?.[fecha] || []).includes(hora);
-      const pasada = hora <= desde;
-      const estado = reservada ? 'Cita reservada' : pasada ? 'Hora pasada' : 'Disponible';
-      const clase = reservada ? 'reservada' : pasada ? 'pasada' : 'disponible';
-      horas += `<div class="agenda-hora ${clase}"><strong>${texto12(hora)}</strong><span>${estado}</span></div>`;
-    }
-    html += `<article class="agenda-especialista"><h4>${especialista}</h4>${horas}</article>`;
-  }
-
-  $('agenda-completa').innerHTML = html;
 }
 
 function pintarCalendarioPublico() {
@@ -307,10 +407,14 @@ function pintarHorarioPublico() {
   for (const especialista of Object.keys(HORARIOS)) {
     let horas = '';
     for (const hora of HORARIOS[especialista]) {
-      const reservada = (OCUPADAS[especialista]?.[fechaAgendaPublica] || []).includes(hora);
+      const id = idBloqueo(especialista, fechaAgendaPublica, hora);
+      const cita = bloqueos.get(id);
+      const reservada = Boolean(cita);
       const pasada = hora <= desde;
-      const estado = reservada ? 'Cita reservada' : pasada ? 'Hora pasada' : 'Disponible';
-      const clase = reservada ? 'reservada' : pasada ? 'pasada' : 'disponible';
+      const pendiente = Boolean(cita?.hold_expires_at);
+      const estado = pendiente ? 'Reserva esperando confirmación'
+        : reservada ? 'Reserva confirmada' : pasada ? 'Hora pasada' : 'Disponible';
+      const clase = pendiente ? 'pendiente' : reservada ? 'reservada' : pasada ? 'pasada' : 'disponible';
       horas += `<div class="agenda-hora ${clase}"><strong>${texto12(hora)}</strong><span>${estado}</span></div>`;
     }
     html += `<article class="agenda-especialista"><h4>${especialista}</h4>${horas}</article>`;
@@ -320,40 +424,76 @@ function pintarHorarioPublico() {
 
 function mostrarSesion(user) {
   const esDuena = user?.email?.toLowerCase() === ownerEmail.toLowerCase();
+  duenaAutenticada = Boolean(esDuena);
   $('login-duena').hidden = Boolean(esDuena);
   $('agenda-duena').hidden = !esDuena;
-  if (!esDuena) return;
-  $('sesion-duena').textContent = `Sesión iniciada como ${user.email}. Los bloqueos se comparten en tiempo real.`;
-  $('bloqueo-fecha').min = hoy();
-  $('bloqueo-fecha').value ||= hoy();
-  pintarDias('bloqueo-fecha', 'bloqueo-dias', 'bloqueo-abrir', 'bloqueo-cal', 'bloqueo-meses', 'Toca aquí para bloquear hora de cualquier día y mes');
-  pintarOpcionesDuena();
+  if (!esDuena) {
+    reservasDuena.clear();
+    return;
+  }
+  $('sesion-duena').textContent = `Sesión iniciada como ${user.email}. Desde aquí puedes confirmar o liberar citas.`;
   pintarListaBloqueos();
-  pintarAgendaCompleta();
+  void cargarReservasDuena();
 }
 
 async function conectar() {
-  if (!supabaseReady) return;
-  try {
-    const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
-    supabase = createClient(supabaseUrl, supabaseKey);
-  } catch {
-    $('agenda-publica-estado').textContent = 'No se pudo conectar con la agenda. Revisa tu conexión a internet e inténtalo de nuevo.';
+  if (!supabaseReady) {
+    mostrarErrorAgenda('La agenda no está configurada. Contacta al negocio para consultar los horarios.');
     return;
   }
-  supabase.auth.onAuthStateChange((_event, session) => {
-    const user = session?.user || null;
-    if (user && user.email?.toLowerCase() !== ownerEmail.toLowerCase()) {
-      setTimeout(() => supabase.auth.signOut(), 0);
-      $('login-mensaje').textContent = 'Esta cuenta no tiene acceso al panel de la dueña.';
-      return;
+  if (conexionEnCurso) return conexionEnCurso;
+  conexionEnCurso = (async () => {
+    if (!supabase) {
+      $('agenda-publica-estado').textContent = 'Conectando con la agenda…';
+      $('reintentar-agenda').hidden = true;
+      let timeout;
+      try {
+        const importar = import('https://esm.sh/@supabase/supabase-js@2');
+        const { createClient } = await Promise.race([
+          importar,
+          new Promise((_, reject) => {
+            timeout = setTimeout(() => reject(new Error('connection_timeout')), 12000);
+          })
+        ]);
+        supabase = createClient(supabaseUrl, supabaseKey);
+      } catch (error) {
+        mostrarErrorAgenda(error.message === 'connection_timeout'
+          ? 'La conexión está tardando demasiado. Comprueba internet e inténtalo de nuevo.'
+          : 'No se pudo conectar con la agenda. Revisa internet e inténtalo de nuevo.');
+        return;
+      } finally {
+        clearTimeout(timeout);
+      }
+
+      supabase.auth.onAuthStateChange((_event, session) => {
+        const user = session?.user || null;
+        if (user && user.email?.toLowerCase() !== ownerEmail.toLowerCase()) {
+          setTimeout(() => supabase.auth.signOut(), 0);
+          $('login-mensaje').textContent = 'Esta cuenta no tiene acceso al panel de la dueña.';
+          return;
+        }
+        mostrarSesion(user);
+      });
     }
-    mostrarSesion(user);
-  });
-  void cargarBloqueos();
-  supabase.channel('bloqueos-en-vivo')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'blocked_slots' }, () => void cargarBloqueos())
-    .subscribe();
+    if (!canalAgenda) {
+      canalAgenda = supabase.channel('bloqueos-en-vivo')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'blocked_slots' }, () => void cargarBloqueos())
+        .subscribe(status => {
+          if (status === 'SUBSCRIBED') {
+            $('agenda-publica-estado').textContent = 'Conectada. Los cambios de disponibilidad se actualizarán automáticamente.';
+            $('reintentar-agenda').hidden = true;
+          } else if (['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status)) {
+            mostrarErrorAgenda('No hay actualización en tiempo real. Puedes reintentar o actualizar la disponibilidad manualmente.');
+          }
+        });
+    }
+    await cargarBloqueos();
+  })();
+  try {
+    await conexionEnCurso;
+  } finally {
+    conexionEnCurso = null;
+  }
 }
 
 $('abrir-duena').onclick = () => {
@@ -370,6 +510,17 @@ $('abrir-agenda-completa').onclick = () => {
     : 'La agenda no está configurada. Contacta al negocio para consultar los horarios.';
   $('agenda-publica').showModal();
   if (supabase) void cargarBloqueos();
+  else void conectar();
+};
+$('reintentar-agenda').onclick = () => {
+  if (supabase) {
+    if (canalAgenda) {
+      void supabase.removeChannel(canalAgenda);
+      canalAgenda = null;
+    }
+    void conectar();
+  }
+  else void conectar();
 };
 $('cerrar-agenda-publica').onclick = () => $('agenda-publica').close();
 $('agenda-mes-anterior').onclick = () => {
@@ -412,54 +563,6 @@ $('login-duena').onsubmit = async event => {
   }
 };
 $('salir-duena').onclick = () => supabase?.auth.signOut();
-$('bloqueo-especialista').onchange = () => { pintarHorasDuena(); pintarListaBloqueos(); };
-$('bloqueo-dias').onclick = event => {
-  const boton = event.target.closest('button');
-  if (!boton || boton.disabled) return;
-  $('bloqueo-fecha').value = boton.dataset.f;
-  $('bloqueo-dias').dataset.marca = '';
-  pintarDias('bloqueo-fecha', 'bloqueo-dias', 'bloqueo-abrir', 'bloqueo-cal', 'bloqueo-meses', 'Toca aquí para bloquear hora de cualquier día y mes');
-  pintarHorasDuena();
-  pintarListaBloqueos();
-  pintarAgendaCompleta();
-};
-$('bloqueo-abrir').onclick = () => {
-  pintarCalendario('bloqueo-fecha', 'bloqueo-meses');
-  $('bloqueo-cal').showModal();
-  $('bloqueo-cal').scrollTop = 0;
-};
-$('bloqueo-cerrar-cal').onclick = () => $('bloqueo-cal').close();
-$('bloqueo-meses').onclick = event => {
-  const boton = event.target.closest('button');
-  if (!boton || boton.disabled) return;
-  $('bloqueo-fecha').value = boton.dataset.f;
-  $('bloqueo-cal').close();
-  $('bloqueo-dias').dataset.marca = '';
-  pintarDias('bloqueo-fecha', 'bloqueo-dias', 'bloqueo-abrir', 'bloqueo-cal', 'bloqueo-meses', 'Toca aquí para bloquear hora de cualquier día y mes');
-  pintarHorasDuena();
-  pintarListaBloqueos();
-  pintarAgendaCompleta();
-};
-$('bloquear-hora').onclick = async () => {
-  const especialista = $('bloqueo-especialista').value;
-  const fecha = $('bloqueo-fecha').value;
-  const hora = Number(elegido('bloqueo-hora'));
-  if (!supabase || !fecha || !especialista || !Number.isInteger(hora)) {
-    $('bloqueo-mensaje').textContent = 'Elige especialista, día y hora.';
-    return;
-  }
-  $('bloqueo-mensaje').textContent = 'Guardando bloqueo…';
-  try {
-    const { error } = await supabase.from('blocked_slots').insert({ especialista, fecha, hora });
-    if (error) throw error;
-    guardarBloqueos([...bloqueos.values(), { especialista, fecha, hora }]);
-    $('bloqueo-mensaje').textContent = 'Hora bloqueada. Se actualizará en todos los dispositivos.';
-  } catch (error) {
-    $('bloqueo-mensaje').textContent = error.code === '23505'
-      ? 'Esa hora ya está bloqueada; la agenda se sincronizó.'
-      : 'No se pudo bloquear. Revisa la conexión y las políticas de Supabase.';
-  }
-};
 
 actualizar();
 // El estado solo cambia por minuto; recalcular la agenda cada segundo provocaba
@@ -558,45 +661,49 @@ $('dias').onclick = e => {
   mostrarPasos();
 };
 function avisarAnticipo() {
-  const sv = elegido('servicio'), hr = elegido('hora');
-  $('resumen').textContent = sv && hr ? `Tu cita: ${sv}, ${fmt(new Date($('fecha').value + 'T12:00:00Z'), {weekday:'long', day:'numeric', month:'long'})} a las ${texto12(Number(hr))} con ${elegido('chica')}. Total $${INFO[sv][1]}.` : '';
-  if (elegido('pago') === 'Cashea') {
-    $('anticipo').textContent = 'Con Cashea, el negocio te confirmará por WhatsApp las condiciones para apartar tu cita. La cita queda reservada cuando el negocio confirme.';
+  const servicio = elegido('servicio');
+  const metodo = elegido('pago');
+  if (!servicio || !metodo) {
+    $('anticipo').textContent = '';
     return;
   }
-  const s = elegido('servicio');
-  const monto = s ? `el 50% de ${s}: $${(INFO[s][1] / 2).toFixed(2)}` : 'el 50% del servicio que escojas';
-  $('anticipo').textContent = `Para solicitar la reserva debes pasar ${monto}. Envía la captura del comprobante por WhatsApp y espera la confirmación del negocio.`;
+  const anticipo = (INFO[servicio][1] / 2).toFixed(2);
+  $('anticipo').textContent = `Para que tu cita quede reservada, paga el 50% del servicio que escogiste ($${anticipo}) y envía el comprobante por WhatsApp para verificarlo.`;
 }
 avisarAnticipo();
 $('f').addEventListener('click', avisarAnticipo);
 $('f').addEventListener('click', () => { actualizar(); mostrarPasos(); });
-$('f').oninput = () => { $('aviso').textContent = ''; mostrarPasos(); };
+$('f').oninput = () => { $('aviso').textContent = ''; mostrarPasos(); avisarAnticipo(); };
 
 // Mantiene el campo visible cuando aparece el teclado del celular.
 $('nombre').addEventListener('focus', () => {
   setTimeout(() => $('nombre').scrollIntoView({ behavior: 'smooth', block: 'center' }), 220);
 });
 
-// Mensaje final de Pago Móvil con los datos oficiales de cobro.
-const reservarConDatosPago = () => {
+// Retiene el horario antes de preparar el mensaje de WhatsApp.
+const reservarConDatosPago = async () => {
   actualizar();
   const s = elegido('servicio'), h = elegido('hora'), n = $('nombre').value.trim();
-  const falta = !s ? 'un servicio' : !elegido('chica') ? 'una especialista' : !h ? 'una hora' : !n ? 'tu nombre' : !elegido('pago') ? 'la forma de pago' : '';
+  const falta = !s ? 'un servicio' : !elegido('chica') ? 'una especialista' : !h ? 'una hora' : !n ? 'tu nombre y apellido' : !elegido('pago') ? 'la forma de pago' : '';
   if (falta) { $('aviso').textContent = `Falta ${falta}.`; return; }
+  const reserva = await solicitarRetencion(elegido('chica'), $('fecha').value, h, {
+    nombre: n,
+    servicio: s,
+    metodoPago: elegido('pago')
+  });
+  if (!reserva) return;
   const [anio, mes, numeroDia] = $('fecha').value.split('-').map(Number);
   const fechaElegida = new Date(Date.UTC(anio, mes - 1, numeroDia));
   const nombreDia = new Intl.DateTimeFormat('es-VE', { weekday: 'long', timeZone: 'UTC' }).format(fechaElegida);
   const dia = `${nombreDia} ${String(numeroDia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${anio}`;
-  const msg = `Hola, Mi SPAcio. Soy ${n} y quiero una cita de ${s} con la ${elegido('chica').toLowerCase()} el ${dia} a las ${texto12(Number(h))}. El precio del servicio es $${INFO[s][1]}. Para solicitar la reserva pasaré el 50% ($${(INFO[s][1] / 2).toFixed(2)}) y enviaré el comprobante. Quedo pendiente de la confirmación del negocio.\n\n✅ Datos del pago móvil:\nC.I. 32407203\nMercantil\nCelular: 0412-3219804\nPasar el comprobante de pago por aquí.`;
-  const final = elegido('pago') === 'Cashea' ? `${msg.split('El precio del servicio')[0]}El precio del servicio es $${INFO[s][1]} y quiero pagar con Cashea. ¿Me confirman las condiciones para apartar la cita?` : msg;
-  const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(final)}`;
-  const a = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener' });
-  document.body.append(a); a.click(); a.remove();
+  const anticipo = Number(reserva.deposit).toFixed(2);
+  const codigo = `MS-${String(reserva.booking_code).replace(/-/g, '').slice(0, 8).toUpperCase()}`;
+  const msg = `Hola, Mi SPAcio. Soy ${n}. Mi código de reserva es ${codigo}. Solicito una cita de ${s} con la ${elegido('chica').toLowerCase()} el ${dia} a las ${texto12(Number(h))}. Método de pago: ${elegido('pago')}. Pagaré el 50% ($${anticipo}) y envío el comprobante para verificarlo. Entiendo que el horario queda apartado por 15 minutos y la cita se confirma cuando la dueña verifique el pago.`;
+  window.location.assign(urlWhatsApp(msg));
 };
 
 $('enviar').onclick = reservarConDatosPago;
-$('f').onsubmit = e => { e.preventDefault(); reservarConDatosPago(); };
+$('f').onsubmit = e => { e.preventDefault(); void reservarConDatosPago(); };
 
 function posponerReservacion() {
   const nombre = $('nombre').value.trim();

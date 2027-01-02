@@ -46,13 +46,13 @@ legend,.campo{font-weight:600;margin-bottom:12px}
 .guia-reserva h3{font-size:1.15rem;color:var(--oro2);margin-bottom:12px}
 .progreso-reserva{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none}
 .progreso-reserva li{display:flex;align-items:center;gap:6px;min-width:0;color:var(--suave);font-size:.76rem}
-.progreso-reserva li span{display:grid;place-items:center;flex:0 0 24px;height:24px;border:1px solid #625840;border-radius:50%;font-size:.72rem}
+.progreso-reserva li>span:first-child{display:grid;place-items:center;flex:0 0 24px;height:24px;border:1px solid #625840;border-radius:50%;font-size:.72rem}
+.progreso-reserva .texto-paso{line-height:1.2}
 .progreso-reserva li.actual{color:var(--texto);font-weight:700}
 .progreso-reserva li.actual span{background:var(--oro);border-color:var(--oro);color:#171000}
 .progreso-reserva li.completado{color:var(--verde)}
 .progreso-reserva li.completado span{border-color:var(--verde)}
 #instruccion-reserva{margin-top:12px;padding-top:10px;border-top:1px solid var(--linea);color:var(--texto);font-size:.9rem}
-.confirmacion-reserva{padding:12px 14px;border:1px solid var(--linea);border-radius:14px;background:#15130f}
 .grupo{display:grid;gap:10px}
 .op{position:relative;display:block}
 .op input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer}
@@ -64,6 +64,7 @@ legend,.campo{font-weight:600;margin-bottom:12px}
 .op-servicio>span{grid-template-columns:1fr;gap:8px;padding:16px;transition:transform .2s ease,border-color .2s ease,background .2s ease}
 .op-servicio:hover>span{border-color:var(--oro);transform:translateY(-2px)}
 .op-servicio input:checked+span{transform:translateY(-2px)}
+.precio-nota{color:var(--oro2)!important;font-size:.73rem!important}
 .servicio-titulo{display:flex;align-items:center;gap:9px;font-size:1.05rem}
 .servicio-titulo i{font-style:normal;font-size:1.35rem}
 .servicio-titulo em{margin-left:auto;font-size:1.2rem}
@@ -78,6 +79,7 @@ legend,.campo{font-weight:600;margin-bottom:12px}
 .horas span{color:var(--verde)}
 .horas input:disabled+span{opacity:.4}
 .horas .ocupada span{color:var(--rojo);text-decoration:line-through;opacity:.7}
+.horas .propia span{color:var(--oro2);text-decoration:none;opacity:1;background:#2b220f;border-color:var(--oro)}
 .dias{display:flex;gap:8px;overflow-x:auto;padding:3px;scrollbar-width:none}
 .dias button{flex:0 0 58px;background:var(--carbon);border:1px solid var(--linea);border-radius:99px;padding:10px 0;font-size:.8rem;text-transform:capitalize}
 .dias b{display:block;font-size:1.2rem}
@@ -113,8 +115,7 @@ button:disabled{opacity:.3}
 .cashea-logo{display:flex;align-items:center;min-height:64px;background:#fff9;border-radius:10px;padding:6px 10px;width:max-content;box-shadow:0 4px 10px #9b690033}
 .cashea small{color:#4b3b00!important}
 .cashea .pago-accion{color:#4b3b00;border-color:#b79500}
-.resumen{border:1px dashed var(--oro);border-radius:16px;padding:14px 16px}
-.resumen:empty,#aviso:empty{display:none}
+#aviso:empty{display:none}
 .alerta{color:var(--suave);font-size:.9rem}
 #aviso{color:var(--rojo);text-align:center}
 .mapa{display:flex;flex-direction:column;gap:12px}
@@ -133,16 +134,55 @@ dialog::backdrop{background:#000c}
 .mes h3{text-transform:capitalize;margin:16px 0 8px}
 .rejilla{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
 .rejilla button{aspect-ratio:1;background:none;border:1px solid transparent;border-radius:50%}
-.panel-duena{display:flex;flex-direction:column;gap:14px;border:0;padding:0;margin:0}
-.bloqueo-item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--linea)}
-.bloqueo-item button{background:none;border:0;color:var(--rojo)}
+.dialogo-duena{width:min(620px,calc(100% - 24px));max-height:88dvh;padding:clamp(14px,2.5vw,22px);border-color:#5a4722;background:radial-gradient(ellipse at top right,#33250f66,transparent 55%),linear-gradient(160deg,#191710,#0d0c0a 70%);box-shadow:0 24px 70px #000a}
+.dialogo-duena .cabeza{padding-bottom:12px;border-bottom:1px solid var(--linea)}
+.dialogo-duena .cabeza strong{color:var(--oro2);font-size:1.15rem}
+.dialogo-duena .cabeza button{border-radius:10px;color:var(--suave);transition:background .18s ease,color .18s ease}
+.dialogo-duena .cabeza button:hover{background:#ffffff0b;color:var(--texto)}
+.panel-duena{display:flex;flex-direction:column;gap:11px;border:0;padding:0;margin:0}
+.mensaje-duena:empty{display:none}
+.mensaje-duena:not(:empty){padding:9px 11px;border:1px solid #55451f;border-radius:10px;background:#d9b25a12;color:var(--oro2);font-size:.82rem}
+.duena-bienvenida{color:var(--suave);font-size:.78rem;overflow-wrap:anywhere}
+.aviso-confirmacion{padding:9px 11px;border-left:2px solid #d6a53a;border-radius:0 9px 9px 0;background:#6c4e1712;color:#e3d2a7;font-size:.8rem}
+.resumen-citas{display:flex;flex-wrap:wrap;gap:8px}
+.contador-citas{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--linea);border-radius:11px;background:#100f0c}
+.contador-pendientes{border-color:#80612688}
+.contador-confirmadas{border-color:#28644488}
+.contador-icono{display:grid;place-items:center;flex:0 0 22px;height:22px;border-radius:7px;background:#d6a53a1b;color:#f1ce78;font-size:.86rem}
+.contador-confirmadas .contador-icono{background:#63d2971b;color:var(--verde)}
+.contador-citas strong,.contador-citas small{display:inline}
+.contador-citas strong{font-size:.9rem;line-height:1}
+.contador-citas small{margin-left:5px;color:var(--suave);font-size:.72rem}
+.citas-encabezado{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:3px}
+.citas-encabezado h3{font-size:1.12rem}
+.lista-bloqueos{display:grid;gap:8px}
+.bloqueo-item{display:grid;gap:9px;padding:12px;border:1px solid var(--linea);border-radius:14px;background:#12110e;transition:border-color .18s ease}
+.bloqueo-item:hover{border-color:#5d4b28}
+.bloqueo-pendiente{border-color:#80612688}
+.bloqueo-confirmado{border-color:#28644488}
+.bloqueo-encabezado{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bloqueo-identidad{display:grid;gap:3px;min-width:0}
+.bloqueo-identidad strong{font-size:.92rem;overflow-wrap:anywhere}
+.bloqueo-identidad>span{color:var(--suave);font-size:.74rem}
+.estado-cita{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:99px;font-size:.65rem;font-weight:700;text-align:center}
+.estado-cita-pendiente{border:1px solid #ad803088;background:#34270d;color:#f5d37b}
+.estado-cita-confirmada{border:1px solid #2f7a55;background:#10251b;color:#9be5b9}
+.detalle-cita{color:var(--suave);font-size:.76rem;overflow-wrap:anywhere}
+.acciones-bloqueo{display:flex;justify-content:flex-end;gap:8px}
+.accion-cita{min-height:40px;padding:8px 13px;border:1px solid transparent;border-radius:10px;font-size:.8rem;font-weight:700;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+.accion-cita:hover{transform:translateY(-1px);filter:brightness(1.12)}
+.accion-cita:active{transform:translateY(0)}
+.accion-confirmar{background:linear-gradient(135deg,#83e0aa,#43bb79);color:#082114;box-shadow:0 3px 10px #43bb7922}
+.accion-liberar{border-color:#8c494466;background:#321a19;color:#ffaca5}
+.citas-vacias{display:grid;justify-items:center;gap:5px;padding:18px 12px;border:1px dashed #3d392d;border-radius:13px;color:var(--suave);text-align:center}
+.citas-vacias>span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#10251b;color:var(--verde)}
+.citas-vacias p{font-size:.82rem}
 .footer-botones{display:flex;flex-direction:column}
-.agenda-completa-duena{padding:16px 0 0;border-top:1px solid var(--linea)}
-.agenda-completa-duena h3{color:var(--oro2)}
 .leyenda-agenda{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;color:var(--suave);font-size:.78rem}
 .leyenda-agenda span{display:flex;align-items:center;gap:6px}
 .leyenda-agenda i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .leyenda-reservada{background:var(--rojo)}
+.leyenda-pendiente{background:#d6a53a}
 .leyenda-disponible{background:var(--verde)}
 .agenda-completa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .agenda-especialista{min-width:0;background:#0d0c09;border:1px solid var(--linea);border-radius:12px;padding:8px}
@@ -151,11 +191,14 @@ dialog::backdrop{background:#000c}
 .agenda-hora strong{font-size:.68rem}
 .agenda-hora span{font-size:.58rem;line-height:1.15}
 .agenda-hora.reservada{background:#3a1717;border-color:#9c4141;color:#ffb0a8}
+.agenda-hora.pendiente{background:#34270d;border-color:#ad8030;color:#f5d37b}
 .agenda-hora.disponible{background:#10251b;border-color:#2f7a55;color:#79dfa7}
 .agenda-hora.pasada{background:#171717;border-color:#343434;color:#8d8d8d}
 .agenda-publica-dialog{width:min(1080px,calc(100% - 24px));max-height:92dvh}
 .agenda-publica-dialog>.nota{margin-bottom:8px}
 .agenda-publica-estado{font-size:.82rem;color:var(--verde);margin:8px 0 14px}
+.estado-agenda-publica{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.estado-agenda-publica .boton{width:auto;padding:9px 16px}
 .agenda-publica-layout{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(0,1.4fr);gap:20px}
 .calendario-publico,.horario-publico{min-width:0;background:#0d0c09;border:1px solid var(--linea);border-radius:16px;padding:14px}
 .navegacion-mes{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;text-align:center;margin-bottom:12px}
@@ -179,6 +222,19 @@ dialog::backdrop{background:#000c}
 @media(max-width:720px){
   .agenda-publica-layout{grid-template-columns:1fr}
   .horario-publico .agenda-completa{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .dialogo-duena{padding:14px}
+  .dialogo-duena .campo input,.dialogo-duena .campo select{min-height:48px}
+  .dialogo-duena button:not(.cabeza button){min-height:44px}
+  .bloqueo-encabezado{align-items:flex-start;flex-direction:column}
+  .acciones-bloqueo{width:100%}
+  .accion-cita{flex:1;padding-inline:10px}
+  .resumen-citas{gap:6px}
+  .contador-citas{gap:6px;padding:6px 8px}
+  .contador-icono{flex-basis:20px;height:20px}
+  .estado-agenda-publica{align-items:flex-start;flex-direction:column}
+  .estado-agenda-publica .boton{width:100%}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 .paso:not(.paso--visible){display:none!important}
