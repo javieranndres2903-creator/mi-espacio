@@ -118,9 +118,8 @@
   </section>
 </dialog>
 <dialog id="agenda-publica" class="agenda-publica-dialog" aria-labelledby="agenda-publica-titulo">
-  <div class="cabeza"><strong id="agenda-publica-titulo">Citas disponibles y reservadas</strong><button type="button" id="cerrar-agenda-publica" aria-label="Cerrar">✕</button></div>
-  <p class="nota">Elige un día para consultar las citas de las tres especialistas. La dueña confirma la reserva después de verificar el pago. No se muestran datos personales.</p>
-  <div class="estado-agenda-publica"><p id="agenda-publica-estado" class="agenda-publica-estado" role="status">Conectando con la agenda…</p><button type="button" id="reintentar-agenda" class="boton boton-secundario" hidden>Reintentar</button></div>
+  <div class="cabeza"><strong id="agenda-publica-titulo">Agenda de especialistas</strong><button type="button" id="cerrar-agenda-publica" aria-label="Cerrar">✕</button></div>
+  <div class="estado-agenda-publica"><p id="agenda-publica-estado" class="agenda-publica-estado" role="status">Conectando…</p><button type="button" id="reintentar-agenda" class="boton boton-secundario" hidden>Reintentar</button></div>
   <div class="agenda-publica-layout">
     <section class="calendario-publico">
       <div class="navegacion-mes">
@@ -132,19 +131,18 @@
     </section>
     <section class="horario-publico">
       <h3 id="agenda-dia-titulo">Selecciona un día</h3>
-      <p class="nota">El horario se actualiza al recibir una solicitud, confirmar o liberar una cita.</p>
       <div class="leyenda-agenda">
-        <span><i class="leyenda-reservada"></i>Reserva confirmada</span>
-        <span><i class="leyenda-pendiente"></i>Esperando confirmación</span>
-        <span><i class="leyenda-disponible"></i>Disponible</span>
-        <span><i class="leyenda-pasada"></i>Hora pasada</span>
+        <span><i class="leyenda-reservada"></i>Confirmada</span>
+        <span><i class="leyenda-pendiente"></i>Por confirmar</span>
+        <span><i class="leyenda-disponible"></i>Libre</span>
+        <span><i class="leyenda-pasada"></i>Pasada</span>
       </div>
       <div id="agenda-horario-publico" class="agenda-completa"></div>
     </section>
   </div>
-  <button type="button" id="actualizar-agenda-publica" class="boton boton-secundario">Actualizar disponibilidad</button>
+  <button type="button" id="actualizar-agenda-publica" class="boton boton-secundario" aria-label="Actualizar disponibilidad">Actualizar</button>
 </dialog>
-<footer>© <span id="anio-actual">2027</span> Mi SPAcio · Yagua, Carabobo<br><button type="button" id="abrir-duena" class="enlace-duena">Confirmación de citas</button><br><button type="button" id="abrir-agenda-completa" class="enlace-duena">Consultar citas disponibles y reservadas</button></footer>
+<footer>© <span id="anio-actual">2027</span> Mi SPAcio · Yagua, Carabobo<br><button type="button" id="abrir-duena" class="enlace-duena">Confirmación de citas</button><br><button type="button" id="abrir-agenda-completa" class="enlace-duena">Agenda de especialistas</button></footer>
 <nav class="barra">
   <a class="barra-reservar" href="#reserva"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18"/></svg><span>Reservar</span></a>
   <a class="barra-whatsapp" href="https://wa.me/584124175346" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11.5a8.2 8.2 0 0 1-12.2 7.2L3 20l1-4.5A8.2 8.2 0 1 1 20 11.5Z"/><path class="whatsapp-handset" d="M8.2 7.4c.3-.4.8-.5 1.2-.3l1.8 1.1c.4.2.5.7.3 1.1l-.7 1.4a9 9 0 0 0 3.1 3.1l1.4-.7c.4-.2.9-.1 1.1.3l1.1 1.8c.2.4.1.9-.3 1.2l-.9.7c-.6.5-1.3.6-2 .4a13.2 13.2 0 0 1-7.2-7.2c-.2-.7-.1-1.4.4-2l.7-.9Z"/></svg><span>WhatsApp</span></a>

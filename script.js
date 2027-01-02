@@ -164,7 +164,7 @@ async function cargarBloqueos() {
   if (!supabase) {
     return;
   }
-  $('agenda-publica-estado').textContent = 'Actualizando disponibilidad…';
+  $('agenda-publica-estado').textContent = 'Actualizando…';
   $('reintentar-agenda').hidden = true;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);
@@ -176,13 +176,13 @@ async function cargarBloqueos() {
     guardarBloqueos(data || []);
     if (duenaAutenticada) await cargarReservasDuena();
     const actualizacion = new Intl.DateTimeFormat('es-VE', {timeZone: zona, hour:'2-digit', minute:'2-digit'}).format(new Date());
-    $('agenda-publica-estado').textContent = `Disponibilidad actualizada a las ${actualizacion}`;
+    $('agenda-publica-estado').textContent = `Actualizada ${actualizacion}`;
   } catch (error) {
     $('agenda-publica-estado').textContent = controller.signal.aborted
-      ? 'La conexión tardó demasiado. Comprueba internet e inténtalo otra vez.'
+      ? 'Conexión lenta. Reintenta.'
       : error.message?.includes('hold_expires_at')
-        ? 'Falta actualizar la estructura de la agenda en Supabase antes de consultar disponibilidad.'
-      : 'No se pudo actualizar la disponibilidad. Inténtalo de nuevo más tarde.';
+        ? 'Falta actualizar Supabase.'
+      : 'No se pudo actualizar.';
     $('reintentar-agenda').hidden = false;
     if ($('duena').open) $('login-mensaje').textContent = 'No se pudo sincronizar la agenda. Revisa la conexión y las políticas de Supabase.';
   } finally {
@@ -429,8 +429,8 @@ function pintarHorarioPublico() {
       const reservada = Boolean(cita);
       const pasada = hora <= desde;
       const pendiente = Boolean(cita?.hold_expires_at);
-      const estado = pendiente ? 'Reserva esperando confirmación'
-        : reservada ? 'Reserva confirmada' : pasada ? 'Hora pasada' : 'Disponible';
+      const estado = pendiente ? 'Por confirmar'
+        : reservada ? 'Confirmada' : pasada ? 'Pasada' : 'Libre';
       const clase = pendiente ? 'pendiente' : reservada ? 'reservada' : pasada ? 'pasada' : 'disponible';
       horas += `<div class="agenda-hora ${clase}"><strong>${texto12(hora)}</strong><span>${estado}</span></div>`;
     }
@@ -461,7 +461,7 @@ async function conectar() {
   if (conexionEnCurso) return conexionEnCurso;
   conexionEnCurso = (async () => {
     if (!supabase) {
-      $('agenda-publica-estado').textContent = 'Conectando con la agenda…';
+      $('agenda-publica-estado').textContent = 'Conectando…';
       $('reintentar-agenda').hidden = true;
       let timeout;
       try {
@@ -497,10 +497,10 @@ async function conectar() {
         .on('postgres_changes', { event: '*', schema: 'public', table: 'blocked_slots' }, () => void cargarBloqueos())
         .subscribe(status => {
           if (status === 'SUBSCRIBED') {
-            $('agenda-publica-estado').textContent = 'Conectada. Los cambios de disponibilidad se actualizarán automáticamente.';
+            $('agenda-publica-estado').textContent = 'Actualizaciones activas.';
             $('reintentar-agenda').hidden = true;
           } else if (['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(status)) {
-            mostrarErrorAgenda('No hay actualización en tiempo real. Puedes reintentar o actualizar la disponibilidad manualmente.');
+            mostrarErrorAgenda('Sin actualización automática. Pulsa Actualizar.');
           }
         });
     }
@@ -522,9 +522,9 @@ $('abrir-agenda-completa').onclick = () => {
   mesAgendaPublica = hoy().slice(0, 7);
   pintarCalendarioPublico();
   pintarHorarioPublico();
-  $('agenda-publica-estado').textContent = supabase ? 'Actualizando disponibilidad…'
-    : supabaseReady ? 'Conectando con la agenda…'
-    : 'La agenda no está configurada. Contacta al negocio para consultar los horarios.';
+  $('agenda-publica-estado').textContent = supabase ? 'Actualizando…'
+    : supabaseReady ? 'Conectando…'
+    : 'Agenda sin configurar.';
   $('agenda-publica').showModal();
   if (supabase) void cargarBloqueos();
   else void conectar();
@@ -560,7 +560,7 @@ $('agenda-calendario').onclick = event => {
 $('actualizar-agenda-publica').onclick = () => {
   if (supabase) void cargarBloqueos();
   else if (supabaseReady) void conectar();
-  else $('agenda-publica-estado').textContent = 'La agenda no está configurada. Contacta al negocio para consultar los horarios.';
+  else $('agenda-publica-estado').textContent = 'Agenda sin configurar.';
 };
 $('cerrar-duena').onclick = () => $('duena').close();
 $('login-duena').onsubmit = async event => {
